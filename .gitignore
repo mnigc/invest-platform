@@ -58,3 +58,6 @@ sync/logs/
 
 # ZCode 会话产物（截图/工作流草稿等）
 .zcode/
+
+# 视频制作素材（大文件，本地留存）
+docs/video/
