@@ -64,6 +64,16 @@
   --kn-case: #f0abfc;
   --kn-cross: #fb923c;
 
+  /* --- 资金地图分区色（唯一色值来源：DOM 图例与 canvas 侧都读这组变量，
+         canvas 侧在主题切换时用 getComputedStyle 解析，见 MoneyFlowCanvas）--- */
+  --mm-bank: #22d3ee;
+  --mm-real: #fbbf24;
+  --mm-gov: #a78bfa;
+  --mm-fin: #60a5fa;
+  --mm-asset: #34d399;
+  --mm-cross: #fb7185;
+  --mm-flow: #fde68a; /* 流动粒子的「钱」色，刻意比实体经济的琥珀更浅，避免与其实线混淆 */
+
   /* --- 布局 ---------------------------------------------------------------- */
   --sidebar-width: 232px;
   --topbar-height: 52px;
@@ -129,4 +139,13 @@
   --kn-structural: #475569;
   --kn-case: #a21caf;
   --kn-cross: #c2410c;
+
+  /* --- 资金地图分区色（浅底加深到 700 档，与 dark 档同一色相不同明度）----- */
+  --mm-bank: #0e7490;
+  --mm-real: #b45309;
+  --mm-gov: #6d28d9;
+  --mm-fin: #1d4ed8;
+  --mm-asset: #047857;
+  --mm-cross: #be123c;
+  --mm-flow: #b45309;
 }

@@ -1,0 +1,123 @@
+---
+export const prerender = true
+
+import Layout from '../layouts/Layout.astro'
+import MoneyFlowCanvas from '../components/moneymap/MoneyFlowCanvas'
+
+const title = '资金地图 · 一张图看懂社会上的钱如何流动 - MACRO EDGE'
+const description =
+  '资金地图：一张可缩放的全社会资金流动科普示意图。央行、商业银行、居民、企业、政府、楼市、股市、债市、外汇等主体之间的资金流向全景，展示钱如何被创造、循环、沉淀与跨境流动。'
+const canonical = '/money-map'
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: '资金地图：一张图看懂社会上的钱如何流动',
+  description,
+  inLanguage: 'zh-CN',
+  mainEntityOfPage: String(new URL(canonical, Astro.site!)),
+  author: { '@type': 'Organization', name: 'MACRO EDGE' },
+  keywords: '资金流动,资金地图,货币创造,信贷派生,钱如何流动,资金流向图,经济循环',
+}
+
+const breadcrumb = [
+  { label: '首页', href: '/' },
+  { label: '资金地图' },
+]
+
+const relatedSearches = {
+  groups: [
+    {
+      title: '深入机制',
+      links: [
+        { href: '/knowledge/interest-rate', label: '利率机制' },
+        { href: '/knowledge/liquidity', label: '流动性' },
+        { href: '/knowledge/credit', label: '信用与债务' },
+        { href: '/knowledge/inflation', label: '通胀机制' },
+      ],
+    },
+    {
+      title: '数据监测',
+      links: [
+        { href: '/indicators/global-liquidity', label: '全球流动性' },
+        { href: '/indicators/cpi', label: 'CPI 通胀' },
+        { href: '/analysis/credit-stress', label: '信用压力' },
+        { href: '/analysis/yield-curve', label: '收益率曲线' },
+      ],
+    },
+  ],
+  universal: [
+    { href: '/knowledge/liquidity', label: '流动性' },
+    { href: '/indicators/global-liquidity', label: '全球流动性' },
+    { href: '/knowledge/interest-rate', label: '利率机制' },
+    { href: '/knowledge/credit', label: '信用与债务' },
+  ],
+}
+---
+
+<Layout
+  title={title}
+  description={description}
+  canonical={canonical}
+  jsonLd={jsonLd}
+  breadcrumb={breadcrumb}
+  relatedSearches={relatedSearches}
+  wide
+>
+  <div class="animate-enter">
+    <!-- 这一页是「一张图」，不走站内通用的标题+卡片排版：
+         标题压成一行，正文全部让给画布，读图说明挪到画布下方铺满整宽 -->
+    <header class="mb-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+      <h1 class="text-2xl font-semibold tracking-tight text-ink">资金地图</h1>
+      <p class="text-xs text-ink-3">一张图看懂社会上的钱如何被创造、循环、沉淀与跨境流动</p>
+    </header>
+
+    <MoneyFlowCanvas client:visible />
+
+    <section class="stagger mt-3 rounded-lg border border-line bg-surface p-4">
+      <h2 class="text-2xs font-bold uppercase tracking-widest text-ink-3">读懂这张图的三条主线</h2>
+      <div class="mt-2.5 grid gap-x-6 gap-y-3 md:grid-cols-2 xl:grid-cols-4">
+        <div class="text-xs leading-relaxed text-ink-2">
+          <p>
+            社会上的钱从来不静止：<strong class="text-ink">央行</strong>投放基础货币，
+            <strong class="text-ink">商业银行</strong>通过放贷派生存款，
+            <strong class="text-ink">企业与居民</strong>在工资、消费与纳税之间循环，
+            <strong class="text-ink">楼市、股市、债市</strong>则像蓄水池一样沉淀与吞吐着资金。
+            上面的地图把这张网画了出来——节点是钱的主体与形式，金色光点是永不停歇的资金流。
+          </p>
+          <p class="mt-1.5 text-2xs text-ink-3">
+            这是一张科普示意图，不代表任何单一经济体，节点大小与流向粗细均为概念示意，不构成真实规模与投资建议。
+          </p>
+        </div>
+        <div>
+          <h3 class="text-xs font-semibold text-ink">货币创造主线（左上）</h3>
+          <p class="mt-1 text-xs leading-relaxed text-ink-2">
+            央行投放基础货币 → 商业银行放贷派生存款 → 存款再变贷款，货币在银行体系内成倍扩张。
+            降准、降息、公开市场操作，都是在这条主线上拧阀门。
+          </p>
+        </div>
+        <div>
+          <h3 class="text-xs font-semibold text-ink">实体循环主线（左下）</h3>
+          <p class="mt-1 text-xs leading-relaxed text-ink-2">
+            企业发工资 → 居民去消费 → 消费变成企业收入 → 收入再发工资。
+            这个环转得越快，经济越有活力；环上任何一环堵塞（不敢消费 / 不敢招人），都需要财政与货币来接力。
+          </p>
+        </div>
+        <div>
+          <h3 class="text-xs font-semibold text-ink">资产沉淀主线（右侧）</h3>
+          <p class="mt-1 text-xs leading-relaxed text-ink-2">
+            居民与企业的储蓄不会全部留在银行：一部分流向楼市、股市、债市、黄金，
+            变成资产价格。宽松时蓄水池水涨，紧缩时退潮——资金在「存款」与「资产」之间的搬家，
+            正是牛熊交替的底层动力。
+          </p>
+        </div>
+      </div>
+      <p class="mt-3 border-t border-line pt-2.5 text-xs text-ink-3">
+        想把图上的概念变成可跟踪的数据？去
+        <a href="/indicators/global-liquidity" class="text-accent hover:underline">全球流动性</a>、
+        <a href="/analysis/credit-stress" class="text-accent hover:underline">信用压力</a> 与
+        <a href="/knowledge/liquidity" class="text-accent hover:underline">流动性机制</a> 页继续深入。
+      </p>
+    </section>
+  </div>
+</Layout>

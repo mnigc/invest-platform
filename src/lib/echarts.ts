@@ -1,5 +1,5 @@
 import * as echarts from 'echarts/core'
-import { LineChart, BarChart, ScatterChart, CustomChart } from 'echarts/charts'
+import { LineChart, BarChart, ScatterChart, CustomChart, LinesChart } from 'echarts/charts
 import {
   TitleComponent, GridComponent, TooltipComponent, LegendComponent,
   DataZoomComponent, MarkLineComponent, MarkAreaComponent,
@@ -7,7 +7,7 @@ import {
 import { CanvasRenderer } from 'echarts/renderers'
 
 echarts.use([
-  LineChart, BarChart, ScatterChart, CustomChart,
+  LineChart, BarChart, ScatterChart, CustomChart, LinesChart,
   TitleComponent, GridComponent, TooltipComponent, LegendComponent,
   DataZoomComponent, MarkLineComponent, MarkAreaComponent,
   CanvasRenderer,

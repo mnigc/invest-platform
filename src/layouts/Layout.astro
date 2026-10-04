@@ -30,7 +30,10 @@ interface SeoProps {
   relatedSearches?: { groups: SearchGroup[]; universal?: Array<{ href: string; label: string }> }
 }
 
-interface Props extends SeoProps {}
+interface Props extends SeoProps {
+  /** 全宽排版：解除正文的 max-width 居中限制，给大画布类页面用（正文两侧不留空列） */
+  wide?: boolean
+}
 
 const SITE_NAME = 'MACRO EDGE · 宏观投资研究终端'
 const SITE_DESCRIPTION =
@@ -48,6 +51,7 @@ const {
   noindex = false,
   breadcrumb,
   relatedSearches,
+  wide = false,
 } = Astro.props
 
 const siteOrigin = Astro.site?.origin ?? Astro.url.origin
@@ -189,7 +193,7 @@ const jsonLdArr = [
         </div>
       </header>
 
-      <main class="content">
+      <main class:list={['content', wide && 'content--full']}>
         <Fragment>
           {breadcrumb && breadcrumb.length > 0 && (
             <nav aria-label="面包屑" class="mb-3 flex flex-wrap items-center gap-1 text-2xs text-ink-3">
