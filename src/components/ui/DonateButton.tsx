@@ -202,7 +202,11 @@ export function DonateModal({
         </p>
       </div>
 
-      <style>{`
+      {/* <style> 是 raw-text 元素：作为 children 渲染时引号会被 HTML 转义成 &#x27;，
+          浏览器不会还原，既破坏 CSS 又触发 hydration 警告。必须走 innerHTML。 */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         .donate-overlay {
           position: fixed;
           inset: 0;
@@ -429,7 +433,9 @@ export function DonateModal({
           from { opacity: 0; transform: translateY(8px) scale(0.98); }
           to { opacity: 1; transform: translateY(0) scale(1); }
         }
-      `}</style>
+      `,
+        }}
+      />
     </div>,
     document.body,
   )
@@ -489,7 +495,9 @@ export function DonateButton(props: DonateButtonProps) {
         alipayHint={props.alipayHint}
         showBmc={props.showBmc}
       />
-      <style>{`
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         .donate-btn {
           position: relative;
           display: inline-flex;
@@ -500,7 +508,6 @@ export function DonateButton(props: DonateButtonProps) {
           flex-shrink: 0;
           border-radius: 6px;
           border: 1px solid rgb(var(--c-border));
-          // background-color: rgb(var(--c-surface));
           cursor: pointer;
           overflow: visible;
           transition:
@@ -568,7 +575,9 @@ export function DonateButton(props: DonateButtonProps) {
             animation: none;
           }
         }
-      `}</style>
+      `,
+        }}
+      />
     </>
   )
 }
