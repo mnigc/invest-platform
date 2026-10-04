@@ -1,7 +1,7 @@
 {
   "title": "滞胀机制",
   "subtitle": "供给冲击、菲利普斯曲线失效与央行两难",
-  "intro": "滞胀 = 经济停滞 + 通胀高企，是央行最头疼的组合：加息伤经济，不加息伤货币。1970s 石油危机是经典剧本。这张图从供给冲击出发，看菲利普斯曲线为何失效、央行如何陷入两难、最终又如何用「沃尔克猛药」收场——以及黄金、股、债、美元在其中的先后表现。",
+  "intro": "经济停着不动，物价却还在涨——这就是滞胀，央行最头疼的组合：加息吧经济更差，不加息吧钱更毛。这张图用 1970s 石油危机做剧本：油价暴涨点燃一切 → 常规刺激全部失灵 → 央行进退两难 → 最后靠「沃尔克猛药」硬着陆收场。黄金是这个故事里最大的赢家。",
   "nodes": [
     { "id": "supply", "label": "供给冲击", "type": "driver", "desc": "涨价又减产：能源、粮食、供应链危机让企业成本暴涨、产量萎缩——「价格涨、经济停」同时发生。与需求过热完全相反：问题出在供给端，刺激需求只会火上浇油。" },
     { "id": "oil", "label": "石油危机范式", "type": "case", "desc": "历史样本：1973 与 1979 两次油价暴涨，美国 CPI 破 10%、失业率逼近两位数、股债双杀。供给冲击是滞胀的标准引爆器，两次教训塑造了此后四十年的央行哲学。" },
@@ -14,15 +14,39 @@
     { "id": "dollar", "label": "美元", "type": "asset", "desc": "两段行情：通胀失控期货币信用受损、美元走弱（整个 1970s）；激进紧缩后利率高位，利差重新支撑美元（1981-84 强美元周期）。判断滞胀里的美元，先判断央行信誉。" }
   ],
   "edges": [
-    { "source": "supply", "target": "oil", "label": "两次历史引爆" },
-    { "source": "supply", "target": "phil", "label": "供给侧病因" },
-    { "source": "supply", "target": "gold70", "label": "货币信用受损" },
-    { "source": "supply", "target": "dollar", "label": "购买力受损" },
-    { "source": "phil", "target": "dilemma", "label": "政策无解" },
-    { "source": "dilemma", "target": "volcker", "label": "信誉优先" },
-    { "source": "dilemma", "target": "bondstag", "label": "利率上行" },
-    { "source": "dilemma", "target": "stockstag", "label": "估值压制" },
-    { "source": "volcker", "target": "gold70", "label": "实际利率转正压金价" }
+    { "source": "supply", "target": "oil", "label": "1973 / 1979 两次引爆", "kind": "link" },
+    { "source": "supply", "target": "phil", "label": "病根在供给端", "kind": "push" },
+    { "source": "supply", "target": "gold70", "label": "钱变得不值钱", "kind": "push", "ly": 96 },
+    { "source": "supply", "target": "dollar", "label": "购买力被侵蚀", "kind": "drag" },
+    { "source": "phil", "target": "dilemma", "label": "怎么刺激都没用", "kind": "push" },
+    { "source": "dilemma", "target": "volcker", "label": "最后狠心动真格", "kind": "link" },
+    { "source": "dilemma", "target": "bondstag", "label": "利率飙、债最惨", "kind": "drag" },
+    { "source": "dilemma", "target": "stockstag", "label": "盈利估值双杀", "kind": "drag" },
+    { "source": "volcker", "target": "gold70", "label": "猛药终结金价狂欢", "kind": "drag" }
+  ],
+  "storyline": [
+    { "node": "supply", "text": "油价暴涨，成本先涨" },
+    { "node": "phil", "text": "刺激也不管用" },
+    { "node": "dilemma", "text": "央行进退两难" },
+    { "node": "volcker", "text": "利率加到 20% 硬着陆" },
+    { "node": "gold70", "text": "黄金涨了 23 倍" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看识别",
+      "lead": "增长与通胀同向",
+      "text": "增长向下（PMI 破荣枯线）+ 通胀向上（CPI 破 5%）同时成立，滞胀概率大增。"
+    },
+    {
+      "title": "看央行",
+      "lead": "盯信誉",
+      "text": "央行的嘴硬不硬决定美元与黄金：最终敢不敢用一场衰退换信誉（沃尔克时刻）。"
+    },
+    {
+      "title": "看资产",
+      "lead": "黄金优先",
+      "text": "滞胀期排序：黄金 > 现金短债 > 能源资源股 > 长债 > 宽基股票。"
+    }
   ],
   "conclusion": "滞胀识别组合：增长向下（CFNAI / PMI 跌破荣枯线且下行）+ 通胀向上（CPI 同比站上 5%）同时成立。滞胀期资产排序：黄金 > 现金 / 短债 > 能源资源股 > 长债 > 宽基股票。",
   "strategy": [

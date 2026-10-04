@@ -1,7 +1,7 @@
 {
   "title": "信用周期机制",
   "subtitle": "BBB 利差 · 高收益溢价 · 融资条件 · 衰退信号",
-  "intro": "信用市场是经济的「血液循环」：利差走阔=银行收贷、企业融资变贵，往往是衰退的先行信号。这张图把 BBB 投资级利差、BBB-HY 溢价、融资条件、违约率串成一条链——它解释了为什么「利差扩张+利率下行」是市场最警惕的衰退组合，以及信用压力如何先于股市见顶。",
+  "intro": "企业借钱的难易程度，是经济最诚实的体温计。这张图盯一件事：借钱的「利息溢价」——大企业借钱开始变贵、高风险企业先被断供、银行开始收贷，这一串信号往往比股市更早知道衰退要来。它也解释了为什么「利差扩大 + 利率下行」是市场最警惕的组合。",
   "nodes": [
     { "id": "bbb", "label": "BBB 投资级利差", "type": "signal", "desc": "投资级公司债相对国债的溢价，是企业融资成本与信用风险的基准读数。BBB 站上历史 90% 分位=进入高压区，历史上几乎总在衰退前 6-12 个月触发。" },
     { "id": "hy", "label": "高收益利差", "type": "signal", "desc": "垃圾债相对国债的溢价，对经济最敏感：先于股市反映企业基本面恶化。高收益利差急升=市场在给衰退定价，比股票波动率更早。" },
@@ -15,22 +15,46 @@
     { "id": "bond", "label": "债券", "type": "asset", "desc": "信用利差扩张期，资金从公司债逃向国债=flight to quality：国债涨（利率下行）、公司债跌。这是衰退交易里最经典的股债跷跷板。" }
   ],
   "edges": [
-    { "source": "bbb", "target": "fci", "label": "融资成本抬升" },
-    { "source": "hy", "target": "fci", "label": "投机级收紧" },
-    { "source": "wedge", "target": "hy", "label": "最弱档率先抛售" },
-    { "source": "fci", "target": "default", "label": "偿债压力累积" },
-    { "source": "fci", "target": "equity", "label": "基本面走弱" },
-    { "source": "bbb", "target": "spike", "label": "突破90%分位" },
-    { "source": "spike", "target": "equity", "label": "前瞻收益恶化" },
-    { "source": "bbb", "target": "recession", "label": "利差扩张" },
-    { "source": "recession", "target": "bond", "label": "避险买债" },
-    { "source": "recession", "target": "policy", "label": "倒逼宽松" },
-    { "source": "policy", "target": "bbb", "label": "利差收窄" }
+    { "source": "bbb", "target": "fci", "label": "大企业借钱更贵", "kind": "push" },
+    { "source": "hy", "target": "fci", "label": "高风险的钱先断", "kind": "push" },
+    { "source": "wedge", "target": "hy", "label": "最差的先被抛", "kind": "push" },
+    { "source": "fci", "target": "default", "label": "还不起的变多", "kind": "push" },
+    { "source": "fci", "target": "equity", "label": "企业没钱、盈利下滑", "kind": "drag" },
+    { "source": "bbb", "target": "spike", "label": "冲进历史高压区", "kind": "link" },
+    { "source": "spike", "target": "equity", "label": "后面半年大概率难熬", "kind": "drag" },
+    { "source": "bbb", "target": "recession", "label": "利差还在扩", "kind": "link" },
+    { "source": "recession", "target": "bond", "label": "资金逃向国债", "kind": "push" },
+    { "source": "recession", "target": "policy", "label": "逼央行出手", "kind": "link" },
+    { "source": "policy", "target": "bbb", "label": "放水后缓和", "kind": "drag" }
   ],
-  "conclusion": "信用周期的核心读数：BBB 利差是否站上 90% 分位（高压区）、BBB-HY 溤价是否走阔（分化）、是否伴随国债利率下行（衰退组合）。三者齐发=防御窗口，央行宽松接力后利差收窄才是 risk-on 的起点。",
+  "storyline": [
+    { "node": "bbb", "text": "大企业借钱变贵" },
+    { "node": "hy", "text": "垃圾债最先报警" },
+    { "node": "fci", "text": "银行收贷、经济失血" },
+    { "node": "equity", "text": "股市跟着遭殃" },
+    { "node": "policy", "text": "直到央行出手托底" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看融资",
+      "lead": "盯 BBB 利差分位",
+      "text": "BBB 站上历史 90% 分位 = 高压区，历史上多在衰退前 6-12 个月出现。"
+    },
+    {
+      "title": "看分化",
+      "lead": "盯 BBB-HY 溢价",
+      "text": "溢价走阔 = 最弱一档被率先抛售，是减仓高贝塔信用债的领先信号。"
+    },
+    {
+      "title": "看组合",
+      "lead": "利差扩 + 利率下",
+      "text": "这是衰退交易的经典特征：做防御（国债+黄金），等央行放水、利差收窄再转进攻。"
+    }
+  ],
+  "conclusion": "信用周期的核心读数：BBB 利差是否站上 90% 分位（高压区）、BBB-HY 溢价是否走阔（分化）、是否伴随国债利率下行（衰退组合）。三者齐发=防御窗口，央行宽松接力后利差收窄才是 risk-on 的起点。",
   "strategy": [
     "平台「信用-利率交叉压力」页直接标注 BBB 高压尖峰：尖峰触发后提高现金/短债比例",
-    "BBB-HY 溤价走阔早于利差全面上行，是减仓高贝塔信用债的领先信号",
+    "BBB-HY 溢价走阔早于利差全面上行，是减仓高贝塔信用债的领先信号",
     "利差扩张+利率下行组合下做防御（国债+黄金），等央行宽松信号出现、利差收窄再转 risk-on"
   ]
 }

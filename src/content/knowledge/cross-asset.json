@@ -1,7 +1,7 @@
 {
   "title": "跨资产联动机制",
   "subtitle": "动态相关性 · 风险偏好 · 分散化与避险切换",
-  "intro": "资产间相关性不是常数，而是随风险偏好切换的：风险偏好回归时股债负相关提供分散化，风险规避时相关性坍塌、避险资产同涨。这张图把股票/债券/商品/黄金/美元的联动、VIX 驱动的 risk-on/off、以及相关性崩塌时刻画在一起——它是平台「跨资产联动矩阵」页的机制底座。",
+  "intro": "行情好的时候股债各走各的，恐慌一来全部一起跌——资产之间的「关系」不是固定的，而是跟着市场情绪切换。这张图讲一个总开关（VIX）怎么让所有资产在「敢冒险」和「夺路而逃」两种模式之间切换，以及为什么「分散投资」偏偏在最需要的时候失灵。",
   "nodes": [
     { "id": "riskon", "label": "Risk-On 风险偏好", "type": "regime", "desc": "乐观资金追逐收益的环境：股票涨、信用利差收窄、商品与高息货币走强、避险资产相对落后。增长稳健+政策宽松+压力低时最容易出现。" },
     { "id": "riskoff", "label": "Risk-Off 风险规避", "type": "regime", "desc": "恐慌资金追逐安全的环境：股票跌、利差走阔、国债与美元同涨、黄金视实际利率而定。地缘/信用/流动性冲击时触发，相关性往往在此刻坍塌。" },
@@ -16,19 +16,44 @@
     { "id": "flight", "label": "避险切换", "type": "case", "desc": "危机时资金从风险资产逃向国债+现金：相关性坍塌、波动率飙升。2008、2020、2023 银行危机都是典型，是分散化失效与对冲价值的实证。" }
   ],
   "edges": [
-    { "source": "vix", "target": "riskon", "label": "低位触发" },
-    { "source": "vix", "target": "riskoff", "label": "飙升触发" },
-    { "source": "riskon", "target": "equity", "label": "领涨" },
-    { "source": "riskon", "target": "commodity", "label": "需求+弱美元" },
-    { "source": "riskoff", "target": "bond", "label": "避险买债" },
-    { "source": "riskoff", "target": "dxy", "label": "美元走强" },
-    { "source": "dxy", "target": "commodity", "label": "反向杠杆" },
-    { "source": "dxy", "target": "equity", "label": "流动性传导" },
-    { "source": "riskon", "target": "bond", "label": "抛债买股(负相关)" },
-    { "source": "riskoff", "target": "corr", "label": "相关性坍塌" },
-    { "source": "corr", "target": "diversify", "label": "分散化价值变化" },
-    { "source": "riskoff", "target": "flight", "label": "避险切换" },
-    { "source": "flight", "target": "gold", "label": "视实际利率" }
+    { "source": "vix", "target": "riskon", "label": "一低就敢冒险", "kind": "link" },
+    { "source": "vix", "target": "riskoff", "label": "一飙就夺路而逃", "kind": "link" },
+    { "source": "riskon", "target": "equity", "label": "领涨", "kind": "push" },
+    { "source": "riskon", "target": "commodity", "label": "需求旺、美元弱", "kind": "push" },
+    { "source": "riskoff", "target": "bond", "label": "抱紧国债", "kind": "push" },
+    { "source": "riskoff", "target": "dxy", "label": "抱紧美元", "kind": "push" },
+    { "source": "dxy", "target": "commodity", "label": "美元强、商品跌", "kind": "drag" },
+    { "source": "dxy", "target": "equity", "label": "抽走流动性", "kind": "drag" },
+    { "source": "riskon", "target": "bond", "label": "卖债买股", "kind": "drag" },
+    { "source": "riskoff", "target": "corr", "label": "全部一起跌", "kind": "link" },
+    { "source": "corr", "target": "diversify", "label": "分散化还灵不灵", "kind": "link" },
+    { "source": "riskoff", "target": "flight", "label": "全涌向安全资产", "kind": "link" },
+    { "source": "flight", "target": "gold", "label": "黄金还要看利率", "kind": "link" }
+  ],
+  "storyline": [
+    { "node": "vix", "text": "一切看 VIX 的脸色" },
+    { "node": "riskon", "text": "VIX 低：敢冒险，股商齐涨" },
+    { "node": "riskoff", "text": "VIX 飙：夺路而逃" },
+    { "node": "corr", "text": "危机时相关性全坍塌" },
+    { "node": "diversify", "text": "分散化偏偏这时失灵" },
+    { "node": "flight", "text": "2008 / 2020 都重演过" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看开关",
+      "lead": "盯 VIX",
+      "text": "VIX 低位 + 美元弱，维持风险仓位；VIX 飙升 + 美元强，切防御。"
+    },
+    {
+      "title": "看分散",
+      "lead": "盯股债相关",
+      "text": "股债负相关转正相关 = 分散化失效，加尾部对冲（国债 + 现金）。"
+    },
+    {
+      "title": "看危机",
+      "lead": "相关性坍塌",
+      "text": "危机时所有相关性向 1 收敛：黄金也要看实际利率，别当万能避险。"
+    }
   ],
   "conclusion": "跨资产联动由风险偏好(VIX)驱动：risk-on 股商涨、债与美元弱；risk-off 国债美元涨、股票承压。盯动态相关性：正常态股债负相关=分散化有效，相关性坍塌=分散化失效、需尾部对冲。",
   "strategy": [

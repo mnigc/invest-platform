@@ -31,6 +31,30 @@ export interface KnowledgeEdge {
   source: string
   target: string
   label: string
+  /**
+   * 关系语义（海报式视觉的箭头配色依据）：
+   * - push  推动/强化（蓝）  - drag 压制/负相关（红）  - link 中性传导/信息（灰）
+   * 缺省时箭头退回「按源节点类型着色」的旧逻辑。
+   */
+  kind?: 'push' | 'drag' | 'link'
+  /** 标签落点手动微调（屏幕像素）：自动散布算法个别重叠时的人工逃生口 */
+  lx?: number
+  ly?: number
+}
+
+/** 大白话故事线：把主链翻译成口语步骤，点击步骤即选中对应节点 */
+export interface KnowledgeStorylineStep {
+  /** 对应的节点 id（必须存在于 nodes） */
+  node: string
+  /** 口语化的一步，如「钱印多了」 */
+  text: string
+}
+
+/** 底部「看点」栏：每主题 2-3 个动作指引 */
+export interface KnowledgeWatchpoint {
+  title: string
+  lead: string
+  text: string
 }
 
 export interface KnowledgeTopic {
@@ -41,6 +65,8 @@ export interface KnowledgeTopic {
   strategy: string[]
   nodes: KnowledgeNode[]
   edges: KnowledgeEdge[]
+  storyline?: KnowledgeStorylineStep[]
+  watchpoints?: KnowledgeWatchpoint[]
 }
 
 export type KnowledgeNodeType = KnowledgeNode['type']

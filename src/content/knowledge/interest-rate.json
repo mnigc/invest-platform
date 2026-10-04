@@ -1,7 +1,7 @@
 {
   "title": "利率机制",
   "subtitle": "名义利率 = 实际利率 + 通胀预期 · 曲线形态与传导",
-  "intro": "利率是所有资产的「地心引力」：名义利率 = 实际利率 + 通胀预期，再加上期限溢价，构成完整的收益率曲线。这张图把三个分量、曲线形态与政策传导链画在同一张图上——它们共同决定股票估值、债券价格、黄金与汇率，是跨资产定价的根。",
+  "intro": "利率是所有资产的「地心引力」。这张图把它拆成三块积木：真实借钱成本（实际利率）+ 未来涨价的预期 + 持有长债的补偿（期限溢价），三者拼出整条收益率曲线；曲线再一层层传到股市估值、债价和金价上。看懂这张图，跨资产定价就有了一根主轴。",
   "nodes": [
     { "id": "fedr", "label": "政策路径", "type": "response", "desc": "市场的「央行预期」：点阵图 + FedWatch 期货隐含概率。路径预期的修正（加息终点、降息时点）比单次会议决议更能驱动市场，是宏观最硬的政策锚。" },
     { "id": "real", "label": "实际利率", "type": "signal", "desc": "扣除通胀后的真实资金成本（10Y TIPS / DFII10）：上行 = 估值收紧 + 持有黄金的机会成本上升。跨资产定价的第一变量。" },
@@ -16,16 +16,40 @@
     { "id": "fx", "label": "汇率与利差", "type": "cross", "desc": "利率是货币的引力：美中利差走阔 → 资本流向高息货币 → 人民币承压。利差是汇率的中期第一解释变量，比贸易差额更值得盯。" }
   ],
   "edges": [
-    { "source": "fedr", "target": "real", "label": "锚定短端" },
-    { "source": "fedr", "target": "transmit", "label": "政策传导" },
-    { "source": "fedr", "target": "fx", "label": "利差变动" },
-    { "source": "real", "target": "curve", "label": "实际分量" },
-    { "source": "breakeven", "target": "curve", "label": "通胀预期分量" },
-    { "source": "termprem", "target": "curve", "label": "期限溢价分量" },
-    { "source": "curve", "target": "invert", "label": "倒挂检测" },
-    { "source": "transmit", "target": "equityR", "label": "融资与折现成本" },
-    { "source": "transmit", "target": "bondr", "label": "价格反向" },
-    { "source": "real", "target": "goldr", "label": "机会成本" }
+    { "source": "fedr", "target": "real", "label": "定住短端", "kind": "push" },
+    { "source": "fedr", "target": "transmit", "label": "一层层往下传", "kind": "link" },
+    { "source": "fedr", "target": "fx", "label": "利差牵动汇率", "kind": "link" },
+    { "source": "real", "target": "curve", "label": "真实成本那份", "kind": "link" },
+    { "source": "breakeven", "target": "curve", "label": "涨价预期那份", "kind": "link" },
+    { "source": "termprem", "target": "curve", "label": "持长债的补偿那份", "kind": "link" },
+    { "source": "curve", "target": "invert", "label": "长端反超短端", "kind": "link" },
+    { "source": "transmit", "target": "equityR", "label": "借钱贵了", "kind": "drag" },
+    { "source": "transmit", "target": "bondr", "label": "利率涨、债价跌", "kind": "drag" },
+    { "source": "real", "target": "goldr", "label": "持金的机会成本", "kind": "drag" }
+  ],
+  "storyline": [
+    { "node": "fedr", "text": "央行先定短端利率" },
+    { "node": "curve", "text": "三块积木拼出曲线" },
+    { "node": "invert", "text": "一倒挂就要警惕衰退" },
+    { "node": "transmit", "text": "层层传到借钱成本" },
+    { "node": "equityR", "text": "股市杀估值、金价看成本" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看黄金",
+      "lead": "盯实际利率",
+      "text": "DFII10 的方向几乎决定金价方向：趋势性下行持金、上行减仓。"
+    },
+    {
+      "title": "看成长股",
+      "lead": "盯贴现率",
+      "text": "10Y 单季 ±100bp 的突变期，估值先挨打；实际利率是成长股估值的锚。"
+    },
+    {
+      "title": "看衰退时窗",
+      "lead": "盯曲线",
+      "text": "10Y-2Y 倒挂后 12-18 个月是历史高危窗口，提高短债与现金比例最简单有效。"
+    }
   ],
   "conclusion": "利率三件套：实际利率定黄金与成长股，盈亏平衡通胀定商品与周期，曲线形态定衰退时间窗。三个一起看，就是跨资产定价的总开关。",
   "strategy": [

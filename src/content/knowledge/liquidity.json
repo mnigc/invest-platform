@@ -1,7 +1,7 @@
 {
   "title": "流动性机制",
   "subtitle": "美联储资产负债表 · RRP · TGA · 净流动性 · 美元外溢",
-  "intro": "流动性是风险资产的「水位」：央行扩表/缩表、财政在 TGA 的存款腾挪、逆回购水池的吞吐，共同决定了市场真实可用资金。这张图把美联储资产负债表、RRP、TGA、SOFR 串成一条链——看懂它，就明白为什么「缩表」往往比「加息」更直接地压垮资产估值。",
+  "intro": "股价涨不涨，很多时候不取决于公司好不好，而取决于市场里的「水」多不多。这张图算的就是这笔账：央行放了多少水，扣掉财政部发债抽走的、扣掉闲钱存回央行的，剩下的才是真正推着资产涨的水位。看懂它就明白为什么「缩表」往往比「加息」更伤估值。",
   "nodes": [
     { "id": "fedbs", "label": "美联储资产负债表", "type": "driver", "desc": "流动性的总闸门：QE 买入国债/MBS 扩表→释放准备金，QT 到期不续投缩表→回收准备金。规模从 2020 年 4 万亿飙到 2022 年近 9 万亿，是这轮资产大牛市的底层燃料。" },
     { "id": "rrp", "label": "RRP 逆回购", "type": "driver", "desc": "货币市场基金把钱「存回」美联储的水池：RRP 越高，说明资金找不到去处、被回收在美联储。它是流动性过剩的「蓄水池」，耗尽往往对应流动性拐点。" },
@@ -16,17 +16,42 @@
     { "id": "em", "label": "新兴市场", "type": "asset", "desc": "美元流动性的外溢出口：美联储扩表→美元走弱、资金追逐收益→新兴市场股债汇齐升；缩表→美元回流→新兴市场承压，且美元债高的国家最脆弱。" }
   ],
   "edges": [
-    { "source": "policy", "target": "fedbs", "label": "扩表/缩表" },
-    { "source": "fedbs", "target": "reserves", "label": "准备金投放" },
-    { "source": "rrp", "target": "netliq", "label": "扣减水池" },
-    { "source": "tga", "target": "netliq", "label": "扣减财政存款" },
-    { "source": "fedbs", "target": "netliq", "label": "总水位" },
-    { "source": "reserves", "target": "sofr", "label": "回购资金松紧" },
-    { "source": "netliq", "target": "equity", "label": "估值驱动" },
-    { "source": "netliq", "target": "credit", "label": "风险偏好" },
-    { "source": "sofr", "target": "credit", "label": "融资成本" },
-    { "source": "fedbs", "target": "cbcompare", "label": "相对扩表节奏" },
-    { "source": "cbcompare", "target": "em", "label": "美元外溢/回流" }
+    { "source": "policy", "target": "fedbs", "label": "放水 / 收水", "kind": "link" },
+    { "source": "fedbs", "target": "reserves", "label": "给银行发弹药", "kind": "push" },
+    { "source": "rrp", "target": "netliq", "label": "减去闲钱池", "kind": "drag" },
+    { "source": "tga", "target": "netliq", "label": "减去财政抽水", "kind": "drag" },
+    { "source": "fedbs", "target": "netliq", "label": "总水量", "kind": "push" },
+    { "source": "reserves", "target": "sofr", "label": "钱紧不紧看它", "kind": "link" },
+    { "source": "netliq", "target": "equity", "label": "水多就涨", "kind": "push" },
+    { "source": "netliq", "target": "credit", "label": "水多敢冒险", "kind": "push" },
+    { "source": "sofr", "target": "credit", "label": "借钱成本飙升", "kind": "drag" },
+    { "source": "fedbs", "target": "cbcompare", "label": "几家央行比谁放得多", "kind": "link" },
+    { "source": "cbcompare", "target": "em", "label": "水溢向全世界 / 回流美国", "kind": "push" }
+  ],
+  "storyline": [
+    { "node": "policy", "text": "央行拧水龙头" },
+    { "node": "fedbs", "text": "扩表放水、缩表收水" },
+    { "node": "rrp", "text": "再扣掉闲钱和财政抽走的" },
+    { "node": "netliq", "text": "算出市场真正可用的钱" },
+    { "node": "equity", "text": "水多资产涨、水少跌" },
+    { "node": "em", "text": "美元的水还流向全世界" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看水量",
+      "lead": "盯净流动性",
+      "text": "美联储总资产 − RRP − TGA：方向向上做多风险资产，向下减成长与高贝塔。"
+    },
+    {
+      "title": "看拐点",
+      "lead": "盯 RRP 耗尽",
+      "text": "RRP 接近归零后，准备金下行会直接冲击回购市场，盯 SOFR 是否异动。"
+    },
+    {
+      "title": "看外溢",
+      "lead": "盯美元",
+      "text": "美元流动性收紧期，美元债高、外储薄弱的新兴市场最脆弱。"
+    }
   ],
   "conclusion": "看流动性盯三件事：美联储总资产的方向（QT 是否持续）、RRP 是否即将耗尽（耗尽后净流动性靠 TGA 消化续命）、净流动性的绝对水位。三者共同决定风险资产估值的中期方向。",
   "strategy": [

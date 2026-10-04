@@ -1,5 +1,5 @@
 import * as echarts from 'echarts/core'
-import { LineChart, BarChart, ScatterChart, CustomChart, LinesChart } from 'echarts/charts
+import { LineChart, BarChart, ScatterChart, CustomChart, LinesChart } from 'echarts/charts'
 import {
   TitleComponent, GridComponent, TooltipComponent, LegendComponent,
   DataZoomComponent, MarkLineComponent, MarkAreaComponent,

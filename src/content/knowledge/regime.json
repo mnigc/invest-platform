@@ -1,7 +1,7 @@
 {
   "title": "宏观体制判定",
   "subtitle": "增长·通胀·压力·曲线的决策树与资产配置矩阵",
-  "intro": "宏观体制是资产配置的总开关：不同增长×通胀×压力组合下，股、债、金、商品的最优权重完全不同。这张图把平台实时体制判定背后的决策树画出来——增长（CFNAI）、通胀（CPI）、压力（VIX/BBB）、曲线（10Y-2Y）四个输入如何组合出 RECOVERY/GROWTH/SLOWDOWN/STAGFLATION/RECESSION 五种体制，以及每种体制对应的历史资产收益矩阵。",
+  "intro": "买什么资产，先看经济处在什么「季节」。这张图就是判季节的流程图：量一量增长（CFNAI）和通胀（CPI），再看看市场慌不慌（VIX）、借钱难不难（信用利差），组合起来就能定出当下是复苏、扩张、放缓、滞胀还是衰退——每种季节都有对应的历史胜率表，告诉你股、债、金该怎么配。",
   "nodes": [
     { "id": "cfnai", "label": "CFNAI 增长", "type": "signal", "desc": "芝加哥联储全国活动指数，增长的同步综合读数：0 为趋势线，连续三月<-0.7 常预示衰退。它把就业、生产、消费、住房压成一个分数，是体制判定的「增长轴」。" },
     { "id": "cpi", "label": "CPI 通胀", "type": "signal", "desc": "通胀轴：CPI 同比相对 2% 目标的位置。低于目标=通缩压力，温和=正常增长环境，高于 5%=通胀失控。和增长轴正交，共同框定体制象限。" },
@@ -16,18 +16,43 @@
     { "id": "matrix", "label": "体制×资产矩阵", "type": "case", "desc": "平台已实现的回测矩阵：不同体制下 S&P500/10Y 国债/黄金/美元等资产的后续收益分布。用历史分布校准当前体制的配置，是「先验+后验」结合的决策方法。" }
   ],
   "edges": [
-    { "source": "cfnai", "target": "tree", "label": "增长轴" },
-    { "source": "cpi", "target": "tree", "label": "通胀轴" },
-    { "source": "vix", "target": "tree", "label": "情绪压力" },
-    { "source": "bbb", "target": "tree", "label": "信用压力" },
-    { "source": "curve", "target": "tree", "label": "时序修正" },
-    { "source": "tree", "target": "recovery", "label": "中性回升" },
-    { "source": "tree", "target": "growth", "label": "强增长+温和通胀" },
-    { "source": "tree", "target": "slowdown", "label": "增长见顶" },
-    { "source": "tree", "target": "recession", "label": "增长崩+利差扩" },
-    { "source": "recovery", "target": "matrix", "label": "股票领先" },
-    { "source": "growth", "target": "matrix", "label": "股商齐涨" },
-    { "source": "recession", "target": "matrix", "label": "国债黄金为王" }
+    { "source": "cfnai", "target": "tree", "label": "增长怎么样", "kind": "link" },
+    { "source": "cpi", "target": "tree", "label": "通胀高不高", "kind": "link" },
+    { "source": "vix", "target": "tree", "label": "市场慌不慌", "kind": "link" },
+    { "source": "bbb", "target": "tree", "label": "借钱难不难", "kind": "link" },
+    { "source": "curve", "target": "tree", "label": "衰退时窗修正", "kind": "link" },
+    { "source": "tree", "target": "recovery", "label": "缓过来了", "kind": "link" },
+    { "source": "tree", "target": "growth", "label": "又强又稳", "kind": "link" },
+    { "source": "tree", "target": "slowdown", "label": "开始减速", "kind": "link" },
+    { "source": "tree", "target": "recession", "label": "增长崩了", "kind": "link" },
+    { "source": "recovery", "target": "matrix", "label": "股票领跑", "kind": "push" },
+    { "source": "growth", "target": "matrix", "label": "股商齐涨", "kind": "push" },
+    { "source": "recession", "target": "matrix", "label": "国债黄金为王", "kind": "link" }
+  ],
+  "storyline": [
+    { "node": "cfnai", "text": "第一步：量增长" },
+    { "node": "cpi", "text": "第二步：量通胀" },
+    { "node": "bbb", "text": "第三步：看慌不慌" },
+    { "node": "tree", "text": "定出当下的「季节」" },
+    { "node": "growth", "text": "扩张期股商齐涨" },
+    { "node": "matrix", "text": "按季节查历史胜率表" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看象限",
+      "lead": "先量增长和通胀",
+      "text": "CFNAI × CPI 双轴定主象限：又强又稳是扩张，增长崩 + 通胀高是滞胀。"
+    },
+    {
+      "title": "看修正",
+      "lead": "压力与曲线",
+      "text": "VIX/BBB 看市场慌不慌，10Y-2Y 看衰退时窗——它们决定体制切换的置信度。"
+    },
+    {
+      "title": "看配置",
+      "lead": "按体制查胜率表",
+      "text": "平台「宏观体制」页实时判定当前体制，对照历史收益矩阵定股债金权重。"
+    }
   ],
   "conclusion": "体制判定 = 增长（CFNAI）× 通胀（CPI）双轴定主象限，再用压力（VIX/BBB）与曲线（10Y-2Y）修正时序。先定体制，再用历史回测矩阵校准各资产权重——这是平台信号板的底层方法论。",
   "strategy": [

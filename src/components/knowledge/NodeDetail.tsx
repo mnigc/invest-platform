@@ -46,9 +46,9 @@ export function NodeDetail({ node, nodes, edges, onSelect }: Props) {
         </svg>
         <p className="text-xs font-medium text-ink-2">点击图谱中的任意节点</p>
         <ul className="space-y-0.5 text-2xs leading-relaxed text-ink-3">
+          <li>建议先按上方「一句话看懂」的链条点一遍</li>
           <li>这里会显示它的解释，以及上下游关联节点</li>
           <li>节点颜色 = 类型，可用画布顶部图例筛选</li>
-          <li>拖拽节点整理布局 · 滚轮 / 双指缩放</li>
         </ul>
       </div>
     )

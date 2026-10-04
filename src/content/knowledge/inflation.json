@@ -1,7 +1,7 @@
 {
   "title": "通胀机制",
   "subtitle": "物价上涨的四大成因、观察指标与资产传导",
-  "intro": "通胀不是「东西变贵」这么简单，而是货币、需求、成本、预期四股力量共同推动的结果。这张图从四大成因出发，途经 CPI、PPI 等观察指标，抵达央行的政策反应，再到股、债、金的价格影响——看懂这条传导链，就明白了央行为什么加息、资产为什么波动。",
+  "intro": "东西为什么会涨？四个字：钱多、抢购、成本、怕涨。这张图从左往右就是传导链：四股力量把物价推上去 → 涨过 2% 央行坐不住加息 → 借钱变贵 → 股票杀估值、黄金看利率脸色。点几个节点，这条链就通了。",
   "nodes": [
     { "id": "money", "label": "货币供给", "type": "driver", "desc": "通胀的总闸门：M2 增速长期高于名义 GDP 增速时，多出来的货币迟早体现在物价上。弗里德曼：「通胀在任何时候、任何地方都是货币现象。」" },
     { "id": "demand", "label": "需求拉动", "type": "driver", "desc": "钱多东西少：财政发钱、低利率信贷 → 居民与企业集中消费投资 → 总需求超过总供给 → 价格上行。典型如 2021 年美国财政刺激。" },
@@ -16,18 +16,43 @@
     { "id": "equity", "label": "股票", "type": "asset", "desc": "对通胀「先甜后苦」：温和通胀（2-4%）盈利扩张、股市友好；高通胀（>5%）贴现率飙升压缩估值，且央行被迫紧缩加剧波动。" }
   ],
   "edges": [
-    { "source": "money", "target": "cpi", "label": "过量货币" },
-    { "source": "demand", "target": "cpi", "label": "超额需求" },
-    { "source": "expectation", "target": "cpi", "label": "自我实现" },
-    { "source": "ppicore", "target": "cpi", "label": "领先 1-2 个季度" },
-    { "source": "cost", "target": "cpi", "label": "成本转嫁" },
-    { "source": "expectation", "target": "wage", "label": "预期升温" },
-    { "source": "wage", "target": "cost", "label": "人力成本上升" },
-    { "source": "cpi", "target": "fed", "label": "超出 2% 目标" },
-    { "source": "fed", "target": "realrate", "label": "紧缩推升" },
-    { "source": "realrate", "target": "gold", "label": "负相关" },
-    { "source": "realrate", "target": "equity", "label": "贴现率上行" },
-    { "source": "fed", "target": "equity", "label": "估值收缩" }
+    { "source": "money", "target": "cpi", "label": "钱印多了", "kind": "push" },
+    { "source": "demand", "target": "cpi", "label": "抢的人多", "kind": "push" },
+    { "source": "expectation", "target": "cpi", "label": "越信越涨", "kind": "push" },
+    { "source": "ppicore", "target": "cpi", "label": "提前 1~2 个季度报信", "kind": "link" },
+    { "source": "cost", "target": "cpi", "label": "成本涨、跟着涨", "kind": "push" },
+    { "source": "expectation", "target": "wage", "label": "怕涨、先要加薪", "kind": "push" },
+    { "source": "wage", "target": "cost", "label": "加薪推高成本", "kind": "push" },
+    { "source": "cpi", "target": "fed", "label": "涨破 2% 红线", "kind": "link" },
+    { "source": "fed", "target": "realrate", "label": "加息把成本顶上去", "kind": "push" },
+    { "source": "realrate", "target": "gold", "label": "利率升、金价压", "kind": "drag" },
+    { "source": "realrate", "target": "equity", "label": "借钱贵了、估值缩", "kind": "drag" },
+    { "source": "fed", "target": "equity", "label": "杀估值", "kind": "drag" }
+  ],
+  "storyline": [
+    { "node": "money", "text": "钱印多了" },
+    { "node": "cost", "text": "油价工资也涨" },
+    { "node": "cpi", "text": "物价涨破 2%" },
+    { "node": "fed", "text": "央行被迫加息" },
+    { "node": "realrate", "text": "借钱真实变贵" },
+    { "node": "equity", "text": "股票杀估值、黄金看利率" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看物价",
+      "lead": "先看货币与成本",
+      "text": "CPI 是结果，领先的是 M2 与财政脉冲（提前 1-2 年），以及油价、工资这类成本冲击。"
+    },
+    {
+      "title": "看央行",
+      "lead": "盯实际利率",
+      "text": "加息加了多少不重要，扣掉通胀后的真实利率转正并走高，才是紧缩真的到位。"
+    },
+    {
+      "title": "看资产",
+      "lead": "股看估值、金看利率",
+      "text": "高通胀压成长股估值；黄金只在实际利率回落或货币信用受损时起跳。"
+    }
   ],
   "conclusion": "看通胀要按先后顺序：先看货币与财政脉冲（领先 1-2 年），再看薪资与供给冲击（同步发生），最后看通胀预期是否仍然锚定（决定持续性）。央行转向最可靠的信号是实际利率（TIPS 收益率）转正并持续走高。",
   "strategy": [

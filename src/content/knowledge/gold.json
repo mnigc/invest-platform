@@ -1,7 +1,7 @@
 {
   "title": "黄金定价机制",
   "subtitle": "实际利率 · 美元 · 通胀预期 · 央行购金 · 双因子残差",
-  "intro": "黄金不是「抗通胀」而是「抗信用」：它对冲的是实际利率下行与法币信用受损。这张图把黄金定价的五条腿画在一起——实际利率、盈亏平衡通胀、美元、央行购金、避险需求，以及平台黄金页的双因子残差如何检验金价相对基本面是否高估/低估。",
+  "intro": "黄金不生利息，拿它就要算一笔「机会成本」的账——所以金价的头号驱动是真实利率，而不是通胀本身。这张图把金价的五股力量画在一起：利率定方向、美元定斜率、央行购金托底、避险定尖峰、ETF 定节奏；最后再看一个「贵不贵」的体检指标：金价偏离基本面多远。",
   "nodes": [
     { "id": "real", "label": "实际利率", "type": "driver", "desc": "黄金定价第一变量（10Y TIPS / DFII10）：持有黄金的机会成本。实际利率下行=持金成本下降→金价涨，上行则反向。平台黄金双因子模型以它为主因子。" },
     { "id": "be", "label": "盈亏平衡通胀", "type": "driver", "desc": "市场通胀预期（T10YIE）：预期升温利好黄金抗通胀属性，回落压制。它和实际利率一起拆分名义利率，是金价的中期驱动之一。" },
@@ -16,18 +16,43 @@
     { "id": "event", "label": "事件回测", "type": "case", "desc": "对 z≥2、z≤-2、范式失效三类信号，回测金价20/60/120日后续收益的胜率与中位数。样本不足时平台自动积累后生成——把「图表直觉」变成可验证的概率。" }
   ],
   "edges": [
-    { "source": "real", "target": "price", "label": "机会成本" },
-    { "source": "be", "target": "price", "label": "通胀预期" },
-    { "source": "dxy", "target": "price", "label": "计价负相关" },
-    { "source": "cbuy", "target": "price", "label": "结构性底仓" },
-    { "source": "safe", "target": "price", "label": "避险跳升" },
-    { "source": "etf", "target": "price", "label": "投机节奏" },
-    { "source": "supply", "target": "price", "label": "供给刚性" },
-    { "source": "real", "target": "resid", "label": "主因子" },
-    { "source": "dxy", "target": "resid", "label": "辅因子" },
-    { "source": "resid", "target": "event", "label": "极端信号回测" },
-    { "source": "dxy", "target": "corr", "label": "滚动相关" },
-    { "source": "corr", "target": "resid", "label": "范式失效则慎用" }
+    { "source": "real", "target": "price", "label": "持金划不划算", "kind": "drag" },
+    { "source": "be", "target": "price", "label": "防涨价的买盘", "kind": "push" },
+    { "source": "dxy", "target": "price", "label": "美元涨、金价压", "kind": "drag" },
+    { "source": "cbuy", "target": "price", "label": "央行兜底买", "kind": "push" },
+    { "source": "safe", "target": "price", "label": "出事就跳涨", "kind": "push" },
+    { "source": "etf", "target": "price", "label": "投机资金进出", "kind": "link" },
+    { "source": "supply", "target": "price", "label": "每年就产那么多", "kind": "link" },
+    { "source": "real", "target": "resid", "label": "主因子", "kind": "link" },
+    { "source": "dxy", "target": "resid", "label": "辅因子", "kind": "link" },
+    { "source": "resid", "target": "event", "label": "信号灵不灵，回测说话", "kind": "link" },
+    { "source": "dxy", "target": "corr", "label": "盯住和美元的关系", "kind": "link" },
+    { "source": "corr", "target": "resid", "label": "关系变了就别全信", "kind": "link" }
+  ],
+  "storyline": [
+    { "node": "real", "text": "先看真实利率往哪走" },
+    { "node": "dxy", "text": "再看美元的脸色" },
+    { "node": "cbuy", "text": "央行一直在偷偷买" },
+    { "node": "price", "text": "五股力量合成金价" },
+    { "node": "resid", "text": "金价贵不贵？查残差" },
+    { "node": "event", "text": "信号历史上灵不灵" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看方向",
+      "lead": "盯实际利率",
+      "text": "DFII10 下行持金、上行减仓——这是金价的第一解释变量。"
+    },
+    {
+      "title": "看贵贱",
+      "lead": "查双因子残差",
+      "text": "z≤-2 低估看多、z≥2 高估看空，结合 5 年分位二次确认。"
+    },
+    {
+      "title": "看范式",
+      "lead": "盯金美相关性",
+      "text": "60 日相关转正 = 负相关范式失效，金价交给避险与央行购金定价，残差降权。"
+    }
   ],
   "conclusion": "判金价先看实际利率定方向、美元定斜率，再用双因子残差 z 检验高估/低估，用相关状态判断范式是否还在。z≥2 高估看空、z≤-2 低估看多，范式失效时让位于避险与央行购金定价。",
   "strategy": [

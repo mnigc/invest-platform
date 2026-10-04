@@ -1,7 +1,7 @@
 {
   "title": "衰退预警机制",
   "subtitle": "曲线倒挂 · 萨姆法则 · 信用利差 · 失业率的领先链",
-  "intro": "衰退不是单一指标能预测的，而是多条领先链共振的结果：收益率曲线倒挂看时序、萨姆法则看就业拐点、信用利差看金融压力、实际利率看政策紧缩。这张图把这些信号串成一张共振网——当多条链同时亮起，衰退概率才显著抬升，也是从进攻切防御的总信号。",
+  "intro": "衰退从来不是一个指标能预告的，而是好几盏报警灯先后亮起：债券市场最先嗅到（利率曲线倒挂）、借钱市场跟着变贵（信用利差）、然后失业率抬头实锤（萨姆法则）。这张图把这几条报警链画在一起——亮一盏不用慌，几盏一起亮，就该从进攻切防御了。",
   "nodes": [
     { "id": "invert", "label": "曲线倒挂", "type": "signal", "desc": "10Y-2Y < 0：市场押注央行将被迫降息。历史上几乎 100% 领先衰退 12-18 个月，是最被研究的衰退先行指标——但「这次不一样」的钝化争议一直存在。" },
     { "id": "sahm", "label": "萨姆法则", "type": "signal", "desc": "3 个月失业率均值较过去 12 个月低点上行超过 0.5pp = 衰退已开始。萨姆法则几乎无假信号、但偏同步：触发时衰退往往已在进行中，是「确认」而非「预测」。" },
@@ -17,18 +17,43 @@
     { "id": "equity", "label": "股票", "type": "asset", "desc": "衰退期盈利崩×估值先杀后修：先杀估值（利率升见顶前）、后杀盈利（衰退兑现）、最后估值修复（央行宽松+预期改善）。右侧布局需等政策底。" }
   ],
   "edges": [
-    { "source": "realrate", "target": "invert", "label": "紧缩推升短端" },
-    { "source": "invert", "target": "yieldlow", "label": "押注降息" },
-    { "source": "credit", "target": "yieldlow", "label": "利差扩+利率下" },
-    { "source": "credit", "target": "resonance", "label": "信用端信号" },
-    { "source": "invert", "target": "resonance", "label": "时序端信号" },
-    { "source": "sahm", "target": "resonance", "label": "就业端确认" },
-    { "source": "cfnai", "target": "resonance", "label": "增长端确认" },
-    { "source": "resonance", "target": "recession", "label": "共振触发" },
-    { "source": "recession", "target": "fed", "label": "倒逼转向" },
-    { "source": "fed", "target": "treasury", "label": "降息推涨债价" },
-    { "source": "recession", "target": "goldrec", "label": "避险驱动" },
-    { "source": "recession", "target": "equity", "label": "盈利杀" }
+    { "source": "realrate", "target": "invert", "label": "短端被顶高", "kind": "push" },
+    { "source": "invert", "target": "yieldlow", "label": "市场开始押注降息", "kind": "push" },
+    { "source": "credit", "target": "yieldlow", "label": "利差扩、利率下", "kind": "push" },
+    { "source": "credit", "target": "resonance", "label": "信用亮红灯", "kind": "link" },
+    { "source": "invert", "target": "resonance", "label": "时间窗到了", "kind": "link" },
+    { "source": "sahm", "target": "resonance", "label": "失业率来实锤", "kind": "link" },
+    { "source": "cfnai", "target": "resonance", "label": "增长也转弱", "kind": "link" },
+    { "source": "resonance", "target": "recession", "label": "几盏灯一起亮", "kind": "link" },
+    { "source": "recession", "target": "fed", "label": "逼央行转向", "kind": "link" },
+    { "source": "fed", "target": "treasury", "label": "降息推涨国债", "kind": "push" },
+    { "source": "recession", "target": "goldrec", "label": "避险买金", "kind": "push" },
+    { "source": "recession", "target": "equity", "label": "盈利下滑", "kind": "drag" }
+  ],
+  "storyline": [
+    { "node": "invert", "text": "曲线先倒挂（提前一年半）" },
+    { "node": "credit", "text": "借钱越来越贵" },
+    { "node": "sahm", "text": "失业率抬头来确认" },
+    { "node": "resonance", "text": "好几盏灯一起亮" },
+    { "node": "recession", "text": "衰退兑现" },
+    { "node": "treasury", "text": "国债黄金为王" }
+  ],
+  "watchpoints": [
+    {
+      "title": "看时序",
+      "lead": "曲线倒挂",
+      "text": "倒挂后 12-18 个月是历史高危窗口，提前提高国债 / 黄金 / 现金比例。"
+    },
+    {
+      "title": "看确认",
+      "lead": "萨姆法则",
+      "text": "失业率 3 个月均值较 12 个月低点上行 0.5pp = 衰退确认，切向纯防御。"
+    },
+    {
+      "title": "看组合",
+      "lead": "利差扩 + 利率下",
+      "text": "多条报警链一起亮再行动：国债 + 黄金为王，等政策底出现再转 risk-on。"
+    }
   ],
   "conclusion": "衰退预警看共振而非单一信号：曲线倒挂定时序、萨姆确认就业、信用利差看金融压力、长端利率下行看市场定价、实际利率高位看政策诱因。共振项越多，越该提前切防御。",
   "strategy": [
