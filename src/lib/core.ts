@@ -384,32 +384,6 @@ export interface NowcastResponse {
   updatedAt: string
 }
 
-// ── 股票风险溢价 / 周期 vs 防御 ──
-export type EquityCode =
-  | 'BAMLC0A4CBBB'  // BBB OAS
-  | 'BAMLH0A0HYM2'  // HY OAS
-  | 'DFII10'         // 10Y TIPS 实际利率
-  | 'XLI' | 'XLY' | 'XLE' | 'XLB' | 'XLU' | 'XLP'
-
-export interface EquityCycleComponent {
-  code: string
-  nameZh: string
-  bucket: 'cyclical' | 'defensive'
-  /** 月末归一化（首期 = 100） */
-  data: { date: string; value: number | null }[]
-}
-
-export interface EquityCycleResponse {
-  /** HY OAS − BBB OAS（基点）；上行 = 信用下沉溢价扩大，<200bp 警惕下沉拥挤 */
-  hyBbbSpread: { date: string; value: number | null }[]
-  /** 10Y TIPS 实际利率（%）；上行 → 贴现率压顶 */
-  realRate: { date: string; value: number | null }[]
-  /** 周期等权 / 防御等权（首日=100 归一化）；>1 偏周期 */
-  cyclicalDefensiveRatio: { date: string; value: number | null }[]
-  cyclicalComponents: EquityCycleComponent[]
-  updatedAt: string
-}
-
 // ── 信贷脉冲 ──
 export interface CreditPulsePoint {
   reportDate: string

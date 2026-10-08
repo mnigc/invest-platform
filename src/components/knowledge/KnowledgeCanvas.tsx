@@ -1,17 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import ReactFlow, {
   Background,
-  BaseEdge,
   Controls,
-  EdgeLabelRenderer,
   Handle,
   MarkerType,
+  MiniMap,
   Position,
   applyNodeChanges,
   useReactFlow,
-  useStore,
   type Edge,
-  type EdgeProps,
   type Node,
   type NodeProps,
   type NodeTypes,
@@ -19,30 +16,17 @@ import ReactFlow, {
 import 'reactflow/dist/style.css'
 import {
   NODE_TYPES,
+  nodeTypeMeta,
   typeColorOf,
   useNodeTypePalette,
   type KnowledgeEdge,
   type KnowledgeNode,
   type KnowledgeNodeType,
-  type KnowledgeStorylineStep,
 } from './graph'
-import { useThemeMode } from '../ui/theme'
-
-/** 海报式箭头语义色：推动=蓝、压制=红、中性传导=灰（随主题换明度档） */
-const EDGE_KIND_COLORS: Record<'dark' | 'light', Record<'push' | 'drag' | 'link', string>> = {
-  dark: { push: '#60a5fa', drag: '#f87171', link: '#94a3b8' },
-  light: { push: '#2563eb', drag: '#dc2626', link: '#64748b' },
-}
-/** 荧光笔高亮：关系标签的底色（垫在文字正下方，半透明不挡图） */
-const LABEL_HIGHLIGHT: Record<'dark' | 'light', string> = {
-  dark: 'rgba(250, 204, 21, 0.24)',
-  light: 'rgba(253, 224, 71, 0.6)',
-}
 
 export interface TopicGraphProps {
   nodes: KnowledgeNode[]
   edges: KnowledgeEdge[]
-  storyline?: KnowledgeStorylineStep[]
   onSelect?: (node: KnowledgeNode | null) => void
   selected?: string | null
 }
@@ -58,8 +42,6 @@ export interface TopicGraphProps {
 export interface LayeredLayout {
   positions: Map<string, { x: number; y: number }>
   vertical: boolean
-  /** 节点所在层（长边避让中间行节点时用） */
-  layers: Map<string, number>
 }
 
 function computeLayeredLayout(nodes: KnowledgeNode[], edges: KnowledgeEdge[]): LayeredLayout {
@@ -141,24 +123,14 @@ function computeLayeredLayout(nodes: KnowledgeNode[], edges: KnowledgeEdge[]): L
     }
   }
 
-  /* 主线让路规则：非末行里「没有下游」的叶子节点（旁支、案例、终端资产）
-     稳定地排到该行右端，把左边的走廊让给传导主线——
-     否则旁支节点插在主线中间，链条被挤得左右绕行。 */
-  for (let l = 0; l < rows.length - 1; l++) {
-    const hasOut = (id: string) => (succs.get(id)?.length ?? 0) > 0
-    rows[l] = [...rows[l].filter(hasOut), ...rows[l].filter((id) => !hasOut(id))]
-    rows[l].forEach((id, i) => order.set(id, i))
-  }
-
   // 方向自适应：横向时一层一列，纵向时一层一行。
   // 横向图宽 = 层数 * 列宽，纵向图高 = 层数 * 行高；
   // 当横向展开明显比纵向更「扁长」时（因果链常态），改用纵向，
   // 这样 fitView 的缩放比由更充裕的画布高度决定，节点文字更大。
-  // 行距/列距给足：贝塞尔弧线和错落标签都需要呼吸空间，太挤必然叠线叠字。
-  const H_COL_W = 250
-  const H_ROW_H = 110
-  const V_COL_W = 250
-  const V_ROW_H = 150
+  const H_COL_W = 240
+  const H_ROW_H = 96
+  const V_COL_W = 232
+  const V_ROW_H = 118
   const maxRowSize = Math.max(1, ...rows.map((r) => r.length))
   const vertical = rows.length * H_COL_W > maxRowSize * H_ROW_H * 1.8
 
@@ -174,56 +146,12 @@ function computeLayeredLayout(nodes: KnowledgeNode[], edges: KnowledgeEdge[]): L
       row.forEach((id, i) => pos.set(id, { x: col * H_COL_W, y: i * H_ROW_H - span / 2 - 16 }))
     })
   }
-
-  /* 脊柱锚定：最长主链（每步走向「离终点最远」的后继）是读图的骨架，
-     逐行平移让主链节点对齐 x=0——主链成一条直线向下，旁支整体排在右侧。
-     仅竖排需要（横排主链本来就是从左到右的列）。 */
-  if (vertical) {
-    const height = new Map<string, number>()
-    const heightOf = (id: string): number => {
-      const memo = height.get(id)
-      if (memo != null) return memo
-      let best = 0
-      for (const s of succs.get(id) ?? []) best = Math.max(best, heightOf(s) + 1)
-      height.set(id, best)
-      return best
-    }
-    ids.forEach((id) => heightOf(id))
-    const spine = new Set<string>()
-    let cursor: string | undefined = ids.reduce((a, b) =>
-      (height.get(b) ?? 0) > (height.get(a) ?? 0) ? b : a,
-    )
-    while (cursor) {
-      spine.add(cursor)
-      let next: string | undefined
-      let bestH = -1
-      for (const s of succs.get(cursor) ?? []) {
-        const h = height.get(s) ?? 0
-        if (h > bestH) {
-          bestH = h
-          next = s
-        }
-      }
-      cursor = next
-    }
-    let prevDelta = 0
-    for (const row of rows) {
-      const spineNode = row.find((id) => spine.has(id))
-      const delta = spineNode ? -pos.get(spineNode)!.x : prevDelta
-      if (delta !== 0) {
-        for (const id of row) {
-          const p = pos.get(id)!
-          pos.set(id, { ...p, x: p.x + delta })
-        }
-      }
-      prevDelta = delta
-    }
-  }
-  return { positions: pos, vertical, layers: layer }
+  return { positions: pos, vertical }
 }
 
 type TagData = {
   label: string
+  typeLabel: string
   nodeType: KnowledgeNodeType
   color: string
   bg: string
@@ -233,36 +161,44 @@ type TagData = {
   vertical: boolean
 }
 
-/** 知识图节点：海报式胶囊——加粗大字，类型色浅底 + 同色描边。
- *  选中叠加色环与阴影；被筛选/聚焦淡化的节点降低透明度。
- *  自定义节点必须显式渲染 Handle，否则连线没有锚点不会绘制 */
+/** 知识图节点：类型徽标 + 标题。选中叠加类型色描边与淡色底；
+ *  被筛选/聚焦淡化的节点降低透明度。自定义节点必须显式渲染 Handle，
+ *  否则连线没有锚点不会绘制 */
 function KnowledgeNodeTag({ data, selected }: NodeProps<TagData>) {
   const c = data.color
   return (
     <div
       style={{
-        borderColor: selected ? c : `${c}b3`,
-        background: data.bg,
-        boxShadow: selected ? `0 0 0 3px ${c}40` : undefined,
+        borderColor: selected ? c : 'rgb(var(--c-border-strong))',
+        borderLeftColor: c,
+        background: selected ? data.bg : 'rgb(var(--c-surface-2))',
+        boxShadow: selected ? `0 0 0 2px ${c}40` : undefined,
       }}
       className={[
-        'relative flex w-max max-w-[220px] cursor-pointer select-none items-center',
-        'rounded-xl border-[1.5px] px-3.5 py-2',
+        'relative flex w-max max-w-[210px] cursor-pointer select-none flex-col gap-1',
+        'rounded-lg border border-l-[3px] px-3 py-2',
         'transition-[opacity,border-color,background-color,box-shadow,transform] duration-1 ease-terminal',
         data.dimmed ? 'opacity-35' : 'opacity-100',
         selected ? 'shadow-lg' : 'hover:-translate-y-px hover:shadow-md',
       ].join(' ')}
     >
-      <Handle
+       <Handle
         type="target"
         position={data.vertical ? Position.Top : Position.Left}
         isConnectable={false}
         style={{ opacity: data.hasIn ? 1 : 0 }}
       />
-      <span className="max-w-[200px] text-center text-[15px] font-bold leading-snug text-ink">
+      <span
+        className="flex items-center gap-1.5 text-2xs font-semibold uppercase tracking-wider"
+        style={{ color: c }}
+      >
+        <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} aria-hidden="true" />
+        {data.typeLabel}
+      </span>
+      <span className="max-w-[190px] truncate text-sm font-semibold leading-snug text-ink">
         {data.label}
       </span>
-      <Handle
+       <Handle
         type="source"
         position={data.vertical ? Position.Bottom : Position.Right}
         isConnectable={false}
@@ -273,176 +209,6 @@ function KnowledgeNodeTag({ data, selected }: NodeProps<TagData>) {
 }
 
 const nodeTypes: NodeTypes = { knowledge: KnowledgeNodeTag }
-
-/* ---------- 海报式弧线边 ----------
- * 贝塞尔曲线替代平滑折线：平行传导不再挤成同一根轨道；
- * 标签渲染成 HTML（荧光底、贴文字），并按 staggerSeed 错落在弧线的
- * 0.3 / 0.5 / 0.7 三处，相邻边的中点标签不再互相叠字。 */
-const CURVATURE = 0.38
-
-/** 与路径字符串同源的贝塞尔取点：标签位置和曲线永远一致。
- *  detour ≠ 0 时长边走旁路：控制点横向偏移，弧线从中间行的节点走廊外绕行 */
-function posterPath(
-  sx: number,
-  sy: number,
-  tx: number,
-  ty: number,
-  sourcePosition: Position,
-  targetPosition: Position,
-  detour = 0,
-): { d: string; pointAt(t: number): { x: number; y: number } } {
-  const vertical = sourcePosition === Position.Top || sourcePosition === Position.Bottom
-  const dx = tx - sx
-  const dy = ty - sy
-  let c1: [number, number]
-  let c2: [number, number]
-  if (vertical) {
-    if (detour !== 0) {
-      const k = detour * 1.3
-      c1 = [sx + k, sy + dy * 0.16]
-      c2 = [tx + k, ty - dy * 0.16]
-    } else {
-      c1 = [sx, sy + dy * CURVATURE]
-      c2 = [tx, ty - dy * CURVATURE]
-    }
-  } else {
-    c1 = [sx + dx * CURVATURE, sy]
-    c2 = [tx - dx * CURVATURE, ty]
-  }
-  const d = `M ${sx},${sy} C ${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${tx},${ty}`
-  const pointAt = (t: number) => {
-    const u = 1 - t
-    const w0 = u * u * u
-    const w1 = 3 * u * u * t
-    const w2 = 3 * u * t * t
-    const w3 = t * t * t
-    return {
-      x: w0 * sx + w1 * c1[0] + w2 * c2[0] + w3 * tx,
-      y: w0 * sy + w1 * c1[1] + w2 * c2[1] + w3 * ty,
-    }
-  }
-  return { d, pointAt }
-}
-
-function PosterEdge({
-  sourceX,
-  sourceY,
-  targetX,
-  targetY,
-  sourcePosition,
-  targetPosition,
-  style,
-  markerEnd,
-  label,
-  data,
-}: EdgeProps) {
-  const vertical = sourcePosition === Position.Top || sourcePosition === Position.Bottom
-  const rowPitch = (data?.rowPitch as number | undefined) ?? 0
-  /* sourceX/sourceY 是缩放后的屏幕坐标：层距与安全半径都要乘当前 zoom 才对得上 */
-  const zoom = useStore((s) => s.transform[2])
-
-  /* 长边避让：跨多行的边若直线路径会撞上中间行的节点（dx 落在节点半宽内），
-     整条弧线向左绕行走空走廊——走廊取「中间行所有节点最左者的左侧」。 */
-  const lanes = (data?.lanes as number[] | undefined) ?? []
-  const spanY = Math.abs(targetY - sourceY)
-  let detour = 0
-  if (vertical && rowPitch > 0 && lanes.length > 0 && spanY > rowPitch * zoom * 1.55) {
-    const colliding = lanes.some((lx) => Math.abs(lx * zoom) < 128 * zoom)
-    if (colliding) {
-      detour = Math.min(...lanes.map((lx) => lx * zoom)) - 138 * zoom
-    }
-  }
-
-  const { d, pointAt } = posterPath(
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
-    sourcePosition,
-    targetPosition,
-    detour,
-  )
-
-  /* 标签压在线上，落点躲开两类坑：
-     1) 中间层的节点带（弧线从别的节点卡片上穿过时，标签叠在卡片上）；
-     2) 同一节点扇出的多条边标签挤在出发点附近。
-     做法：把弧线按节点带切成安全段（像素空间），同源的第 fan 条边落到第 fan 个
-     安全段的中点——各条边在自己的弧线上、分布于不同高度，天然错开。 */
-  const fan = (data?.fan as number | undefined) ?? 0
-  const ordered = [0.5, 0.3, 0.7, 0.18, 0.82, 0.42, 0.58, 0.09, 0.91]
-  let t = ordered[fan % ordered.length]
-  if (vertical && rowPitch > 0) {
-    const pitchScreen = rowPitch * zoom
-    const span = Math.abs(targetY - sourceY)
-    const clear = Math.max(22, 38 * zoom)
-    /* 节点带中心（相对弧线顶端） */
-    const bands: number[] = []
-    for (let k = 1; k * pitchScreen <= span; k++) bands.push(k * pitchScreen)
-    /* 安全域： [0, span] 去掉每个节点带 ± clear */
-    const segs: [number, number][] = []
-    let prev = Math.min(38 * zoom, span * 0.2)
-    for (const b of bands) {
-      if (b - clear > prev) segs.push([prev, b - clear])
-      prev = b + clear
-    }
-    if (span - prev > 2) segs.push([prev, span])
-    if (segs.length === 0) segs.push([span * 0.45, span * 0.55])
-    /* 同源第 fan 条边 → 第 fan 个安全段（超出段数则回绕） */
-    const [lo0, hi0] = segs[fan % segs.length]
-    const yTarget = Math.min(sourceY, targetY) + (lo0 + hi0) / 2
-    /* 二分求 t 使 pointAt(t).y = yTarget（贝塞尔 y 单调） */
-    let lo = 0
-    let hi = 1
-    for (let it = 0; it < 24; it++) {
-      const mid = (lo + hi) / 2
-      if (pointAt(mid).y < yTarget) lo = mid
-      else hi = mid
-    }
-    t = (lo + hi) / 2
-  }
-  const { x, y } = pointAt(t)
-  /* 参考图式排版 + 人工微调（个别重叠的边在 JSON 里给 lx/ly） */
-  const lx = vertical ? x : x
-  const ly = vertical ? y : y - 26
-  const dimmed = (data?.dimmed as boolean | undefined) ?? false
-  const labelDx = (data?.labelDx as number | undefined) ?? 0
-  const labelDy = (data?.labelDy as number | undefined) ?? 0
-  return (
-    <>
-      <BaseEdge path={d} style={style} markerEnd={markerEnd} />
-      <EdgeLabelRenderer>
-        {label ? (
-          <div
-            style={{
-              position: 'absolute',
-              transform: `translate(-50%, -50%) translate(${lx + labelDx}px, ${ly + labelDy}px)`,
-              /* 容器不拦截鼠标：连线本身仍可点击选中 */
-              pointerEvents: 'none',
-            }}
-            className="nodrag nopan"
-          >
-            <span
-              style={{
-                background: (data?.highlight as string | undefined) ?? 'rgba(250, 204, 21, 0.24)',
-                borderRadius: 3,
-                padding: '1px 4px',
-                fontSize: 11,
-                fontWeight: 700,
-                color: 'rgb(var(--c-text))',
-                opacity: dimmed ? 0.3 : 1,
-                whiteSpace: 'nowrap',
-              }}
-            >
-              {label as string}
-            </span>
-          </div>
-        ) : null}
-      </EdgeLabelRenderer>
-    </>
-  )
-}
-
-const edgeTypes = { poster: PosterEdge }
 
 /** 重置布局后触发一次 fitView（需要在 ReactFlow 上下文内调用） */
 function FitViewOnSignal({ signal }: { signal: number }) {
@@ -455,13 +221,11 @@ function FitViewOnSignal({ signal }: { signal: number }) {
   return null
 }
 
-export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }: TopicGraphProps) {
+export function KnowledgeCanvas({ nodes, edges, onSelect, selected }: TopicGraphProps) {
   const palette = useNodeTypePalette()
-  const mode = useThemeMode()
-  const kindColors = EDGE_KIND_COLORS[mode]
   const selectedId = selected ?? null
 
-  const { positions, vertical, layers } = useMemo(() => computeLayeredLayout(nodes, edges), [nodes, edges])
+  const { positions, vertical } = useMemo(() => computeLayeredLayout(nodes, edges), [nodes, edges])
   const nodeById = useMemo(() => new Map(nodes.map((n) => [n.id, n])), [nodes])
 
   const [typeFilter, setTypeFilter] = useState<Set<KnowledgeNodeType> | null>(null)
@@ -503,6 +267,7 @@ export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }:
       const hasIn = new Set(edges.map((e) => e.target))
       const hasOut = new Set(edges.map((e) => e.source))
       return nodes.map((n) => {
+        const meta = nodeTypeMeta(n.type)
         const p = palette[n.type] ?? palette.driver
         return {
           id: n.id,
@@ -510,6 +275,7 @@ export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }:
           position: positions.get(n.id) ?? { x: 0, y: 0 },
           data: {
             label: n.label,
+            typeLabel: meta.label,
             nodeType: n.type,
             color: p.color,
             bg: p.bg,
@@ -553,12 +319,8 @@ export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }:
   )
 
   const reactEdges = useMemo<Edge[]>(
-    () => {
-      /* 同源扇出序号：同一节点发出的第几条边（标签沿各自弧线错落用） */
-      const fanSeq = new Map<string, number>()
-      return edges.map((e, i) => {
-        const fan = fanSeq.get(e.source) ?? 0
-        fanSeq.set(e.source, fan + 1)
+    () =>
+      edges.map((e, i) => {
         const srcType = nodeById.get(e.source)?.type
         const connected = selectedId != null && (e.source === selectedId || e.target === selectedId)
         const filteredOut =
@@ -567,49 +329,32 @@ export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }:
             !typeFilter.has(srcType) ||
             !typeFilter.has(nodeById.get(e.target)?.type as KnowledgeNodeType))
         const dim = filteredOut || (selectedId != null && !connected)
-        /* 箭头配色：标了 kind 的边按关系语义着色（推动蓝/压制红/传导灰），
-           未标注的老数据退回按源节点类型着色 */
-        const color = e.kind
-          ? kindColors[e.kind]
-          : srcType
-            ? typeColorOf(palette, srcType)
-            : palette.driver.color
+        const color = srcType
+          ? typeColorOf(palette, srcType)
+          : palette.driver.color
         return {
           id: `e${i}`,
           source: e.source,
           target: e.target,
           label: e.label,
-          type: 'poster',
+          type: 'smoothstep',
+          pathOptions: { borderRadius: 12 },
           // 仅选中态的少数连线跑流动动画，避免全图常驻重绘
           animated: connected,
           style: {
             stroke: color,
-            strokeWidth: connected ? 2.6 : e.kind === 'link' ? 1.3 : 1.8,
+            strokeWidth: connected ? 2.2 : 1.4,
             opacity: dim ? 0.15 : 0.85,
           },
-          data: {
-            /* 同源扇出序号 + 荧光色 + 淡化态 + 节点带间距（自定义边从 data 读取） */
-            fan,
-            dimmed: dim,
-            highlight: LABEL_HIGHLIGHT[mode],
-            rowPitch: vertical ? 150 : 0,
-            labelDx: e.lx ?? 0,
-            labelDy: e.ly ?? 0,
-            /* 长边避让：中间层各节点的横向偏移（相对源节点、布局单位，画布内按 zoom 缩放） */
-            lanes:
-              vertical && layers.get(e.source) != null && layers.get(e.target) != null
-                ? nodes
-                    .filter((n) => {
-                      const l = layers.get(n.id)
-                      return (
-                        l != null &&
-                        l > Math.min(layers.get(e.source)!, layers.get(e.target)!) &&
-                        l < Math.max(layers.get(e.source)!, layers.get(e.target)!)
-                      )
-                    })
-                    .map((n) => positions.get(n.id)!.x - positions.get(e.source)!.x)
-                : [],
+          labelStyle: {
+            fill: 'rgb(var(--c-text-2))',
+            fontSize: 11,
+            fontWeight: 600,
+            opacity: dim ? 0.4 : 1,
           },
+          labelBgStyle: { fill: 'rgb(var(--c-surface))', fillOpacity: dim ? 0.6 : 1 },
+          labelBgPadding: [7, 3] as [number, number],
+          labelBgBorderRadius: 4,
           markerEnd: {
             type: MarkerType.ArrowClosed,
             // SVG 属性不吃 CSS 变量，必须传解析后的实色
@@ -618,9 +363,8 @@ export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }:
             height: 14,
           },
         }
-      })
-    },
-    [edges, nodeById, selectedId, typeFilter, palette, kindColors, mode, vertical, layers, positions],
+      }),
+    [edges, nodeById, selectedId, typeFilter, palette],
   )
 
   const onNodeClick = useCallback(
@@ -691,25 +435,8 @@ export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }:
           })}
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
-          {/* 箭头语义图例：仅当当前图标注了关系语义时展示 */}
-          {edges.some((e) => e.kind) && (
-            <span className="hidden items-center gap-2 text-2xs text-ink-3 md:inline-flex">
-              <span className="inline-flex items-center gap-1">
-                <i className="h-0.5 w-4 rounded" style={{ background: kindColors.push }} aria-hidden="true" />
-                推动
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <i className="h-0.5 w-4 rounded" style={{ background: kindColors.drag }} aria-hidden="true" />
-                压制
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <i className="h-0.5 w-4 rounded" style={{ background: kindColors.link }} aria-hidden="true" />
-                传导
-              </span>
-            </span>
-          )}
           <span className="hidden text-2xs text-ink-3 lg:inline">
-            点击节点看详解 · 拖拽整理 · Ctrl + 滚轮缩放
+            点击节点看详解 · 拖拽整理 · 滚轮缩放
           </span>
           <button
             type="button"
@@ -734,49 +461,11 @@ export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }:
         </div>
       </div>
 
-      {/* 大白话故事线：主链的口语版，点击一步即选中对应节点（联动右侧详解与图上聚焦） */}
-      {storyline && storyline.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 border-b border-line bg-surface-2/40 px-3 py-2">
-          <span className="mr-0.5 shrink-0 font-mono text-2xs font-semibold uppercase tracking-widest text-ink-3">
-            一句话看懂
-          </span>
-          {storyline.map((step, i) => {
-            const node = nodeById.get(step.node)
-            if (!node) return null
-            const active = selectedId === step.node
-            return (
-              <span key={`${step.node}-${i}`} className="inline-flex items-center gap-1.5">
-                {i > 0 && (
-                  <span className="text-2xs text-ink-3/70" aria-hidden="true">
-                    →
-                  </span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onSelect?.(node)}
-                  aria-pressed={active}
-                  className={[
-                    'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs transition-colors duration-1 ease-terminal',
-                    active
-                      ? 'border-accent/50 bg-accent/10 font-semibold text-accent'
-                      : 'border-line text-ink-2 hover:border-line-strong hover:text-ink',
-                  ].join(' ')}
-                >
-                  <span className="num opacity-60">{i + 1}</span>
-                  {step.text}
-                </button>
-              </span>
-            )
-          })}
-        </div>
-      )}
-
       <div className="relative h-[360px] w-full sm:h-[500px] lg:h-[640px] xl:h-[760px]">
         <ReactFlow
           nodes={flowNodes}
           edges={reactEdges}
           nodeTypes={nodeTypes}
-          edgeTypes={edgeTypes}
           onNodesChange={onNodesChange}
           onNodeClick={onNodeClick}
           onEdgeClick={onEdgeClick}
@@ -792,16 +481,17 @@ export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }:
           selectionKeyCode={null}
           elevateEdgesOnSelect
           proOptions={{ hideAttribution: true }}
-          /* 站内约定：滚轮属于页面，按住 Ctrl 才缩放画布（同资金地图）。
-             zoomOnScroll=false + preventScrolling=false：普通滚轮不 preventDefault、
-             直接滚动页面；Ctrl+滚轮（或触控板捏合）才触发 d3 缩放 */
-          zoomOnScroll={false}
-          zoomActivationKeyCode="Control"
-          panOnScroll={false}
-          preventScrolling={false}
         >
           <Background color="rgb(var(--c-border))" gap={22} size={1} />
           <Controls showInteractive={false} />
+          <MiniMap
+            className="hidden md:block"
+            style={{ width: 150, height: 100 }}
+            pannable
+            zoomable
+            nodeColor={(n) => typeColorOf(palette, (n.data as TagData).nodeType)}
+            nodeStrokeWidth={2}
+          />
           <FitViewOnSignal signal={resetSignal} />
         </ReactFlow>
       </div>

@@ -39,7 +39,7 @@ export function KnowledgeTopicPage({ topic, related = [] }: Props) {
         返回知识图谱
       </a>
 
-      <PageHeader title={topic.title} />
+      <PageHeader title={topic.title} subtitle={topic.subtitle} />
 
       {topic.intro && (
         <MacroCard padding="md" accent="blue">
@@ -47,44 +47,23 @@ export function KnowledgeTopicPage({ topic, related = [] }: Props) {
         </MacroCard>
       )}
 
-      {/* 画布占满整行；选中节点后详情面板浮在画布右上（不占版面），窄屏落在画布下方 */}
-      <div className="relative">
+      {/* 移动端单列；lg 起画布 + 右栏详情并排，详情栏吸顶跟随 */}
+      <div className="grid items-start gap-3 lg:grid-cols-[minmax(0,1fr)_320px]">
         <KnowledgeCanvas
           nodes={topic.nodes}
           edges={topic.edges}
-          storyline={topic.storyline}
           selected={selected?.id ?? null}
           onSelect={setSelected}
         />
-        {selected && (
-          <aside className="min-w-0 rounded-lg border border-line bg-surface lg:absolute lg:right-3 lg:top-[124px] lg:z-10 lg:w-[320px] lg:max-h-[calc(100%-9.5rem)] lg:overflow-y-auto lg:shadow-xl lg:shadow-black/20">
-            <NodeDetail
-              node={selected}
-              nodes={topic.nodes}
-              edges={topic.edges}
-              onSelect={setSelected}
-            />
-          </aside>
-        )}
+        <aside className="min-w-0 rounded-lg border border-line bg-surface lg:sticky lg:top-[68px] lg:max-h-[calc(100vh-86px)] lg:overflow-y-auto">
+          <NodeDetail
+            node={selected}
+            nodes={topic.nodes}
+            edges={topic.edges}
+            onSelect={setSelected}
+          />
+        </aside>
       </div>
-
-      {/* 看点栏：海报式三栏动作指引（数据缺省时整块隐藏） */}
-      {topic.watchpoints && topic.watchpoints.length > 0 && (
-        <section className="rounded-lg border border-line bg-surface p-4">
-          <h2 className="text-2xs font-bold uppercase tracking-widest text-ink-3">看点</h2>
-          <div className="mt-2.5 grid gap-x-6 gap-y-3 sm:grid-cols-3">
-            {topic.watchpoints.map((w) => (
-              <div key={w.title} className="text-xs leading-relaxed text-ink-2">
-                <p>
-                  <strong className="text-ink">{w.title}：</strong>
-                  <span className="font-semibold text-accent">{w.lead}</span>
-                </p>
-                <p className="mt-1">{w.text}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
 
       <MacroCard padding="lg" accent="gold">
         <h2 className="mb-2 text-2xs font-bold uppercase tracking-widest text-warn">核心结论</h2>
