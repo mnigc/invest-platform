@@ -16,18 +16,18 @@
     { "id": "equity", "label": "股票", "type": "asset", "desc": "对通胀「先甜后苦」：温和通胀（2-4%）盈利扩张、股市友好；高通胀（>5%）贴现率飙升压缩估值，且央行被迫紧缩加剧波动。" }
   ],
   "edges": [
-    { "source": "money", "target": "cpi", "label": "钱印多了", "kind": "push" },
-    { "source": "demand", "target": "cpi", "label": "抢的人多", "kind": "push" },
-    { "source": "expectation", "target": "cpi", "label": "越信越涨", "kind": "push" },
-    { "source": "ppicore", "target": "cpi", "label": "提前 1~2 个季度报信", "kind": "link" },
-    { "source": "cost", "target": "cpi", "label": "成本涨、跟着涨", "kind": "push" },
-    { "source": "expectation", "target": "wage", "label": "怕涨、先要加薪", "kind": "push" },
-    { "source": "wage", "target": "cost", "label": "加薪推高成本", "kind": "push" },
-    { "source": "cpi", "target": "fed", "label": "涨破 2% 红线", "kind": "link" },
-    { "source": "fed", "target": "realrate", "label": "加息把成本顶上去", "kind": "push" },
-    { "source": "realrate", "target": "gold", "label": "利率升、金价压", "kind": "drag" },
-    { "source": "realrate", "target": "equity", "label": "借钱贵了、估值缩", "kind": "drag" },
-    { "source": "fed", "target": "equity", "label": "杀估值", "kind": "drag" }
+    { "source": "money", "target": "cpi", "label": "钱印多了→购买力稀释→物价↑", "kind": "push" },
+    { "source": "demand", "target": "cpi", "label": "需求过热→抢购→物价↑", "kind": "push" },
+    { "source": "expectation", "target": "cpi", "label": "信将涨→先提价先囤→真涨", "kind": "push" },
+    { "source": "ppicore", "target": "cpi", "label": "上游价格→领先1-2季传导", "kind": "link" },
+    { "source": "cost", "target": "cpi", "label": "成本↑→厂商转嫁→物价↑", "kind": "push" },
+    { "source": "expectation", "target": "wage", "label": "怕涨→工人要求加薪", "kind": "push" },
+    { "source": "wage", "target": "cost", "label": "工资↑→人力成本↑", "kind": "push" },
+    { "source": "cpi", "target": "fed", "label": "同比破2%→触发紧缩", "kind": "link" },
+    { "source": "fed", "target": "realrate", "label": "加息→实际利率被顶起", "kind": "push" },
+    { "source": "realrate", "target": "gold", "label": "实际利率↑→持金亏→金价↓", "kind": "drag" },
+    { "source": "realrate", "target": "equity", "label": "实际利率↑→贴现率↑→估值↓", "kind": "drag" },
+    { "source": "fed", "target": "equity", "label": "紧缩发令→风险偏好↓", "kind": "drag" }
   ],
   "storyline": [
     { "node": "money", "text": "钱印多了" },

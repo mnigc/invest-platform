@@ -16,18 +16,18 @@
     { "id": "event", "label": "事件回测", "type": "case", "desc": "对 z≥2、z≤-2、范式失效三类信号，回测金价20/60/120日后续收益的胜率与中位数。样本不足时平台自动积累后生成——把「图表直觉」变成可验证的概率。" }
   ],
   "edges": [
-    { "source": "real", "target": "price", "label": "持金划不划算", "kind": "drag" },
-    { "source": "be", "target": "price", "label": "防涨价的买盘", "kind": "push" },
-    { "source": "dxy", "target": "price", "label": "美元涨、金价压", "kind": "drag" },
-    { "source": "cbuy", "target": "price", "label": "央行兜底买", "kind": "push" },
-    { "source": "safe", "target": "price", "label": "出事就跳涨", "kind": "push" },
-    { "source": "etf", "target": "price", "label": "投机资金进出", "kind": "link" },
-    { "source": "supply", "target": "price", "label": "每年就产那么多", "kind": "link" },
-    { "source": "real", "target": "resid", "label": "主因子", "kind": "link" },
-    { "source": "dxy", "target": "resid", "label": "辅因子", "kind": "link" },
-    { "source": "resid", "target": "event", "label": "信号灵不灵，回测说话", "kind": "link" },
-    { "source": "dxy", "target": "corr", "label": "盯住和美元的关系", "kind": "link" },
-    { "source": "corr", "target": "resid", "label": "关系变了就别全信", "kind": "link" }
+    { "source": "real", "target": "price", "label": "实际利率↑→持金亏→金价↓", "kind": "drag" },
+    { "source": "be", "target": "price", "label": "预期↑→保值买盘→金价↑", "kind": "push" },
+    { "source": "dxy", "target": "price", "label": "美元↑→金子变贵→金价↓", "kind": "drag" },
+    { "source": "cbuy", "target": "price", "label": "央行净买→下沿持续抬高", "kind": "push" },
+    { "source": "safe", "target": "price", "label": "危机避险买盘→金价跳涨", "kind": "push" },
+    { "source": "etf", "target": "price", "label": "投机盘进出→放大波动", "kind": "link" },
+    { "source": "supply", "target": "price", "label": "供给刚性→需求端定价", "kind": "link" },
+    { "source": "real", "target": "resid", "label": "残差主因子", "kind": "link" },
+    { "source": "dxy", "target": "resid", "label": "残差辅因子", "kind": "link" },
+    { "source": "resid", "target": "event", "label": "信号灵不灵→回测验证", "kind": "link" },
+    { "source": "dxy", "target": "corr", "label": "60日滚动相关→盯范式", "kind": "link" },
+    { "source": "corr", "target": "resid", "label": "范式失效→残差降权", "kind": "link" }
   ],
   "storyline": [
     { "node": "real", "text": "先看真实利率往哪走" },

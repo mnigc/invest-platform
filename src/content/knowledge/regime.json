@@ -16,18 +16,19 @@
     { "id": "matrix", "label": "体制×资产矩阵", "type": "case", "desc": "平台已实现的回测矩阵：不同体制下 S&P500/10Y 国债/黄金/美元等资产的后续收益分布。用历史分布校准当前体制的配置，是「先验+后验」结合的决策方法。" }
   ],
   "edges": [
-    { "source": "cfnai", "target": "tree", "label": "增长怎么样", "kind": "link" },
-    { "source": "cpi", "target": "tree", "label": "通胀高不高", "kind": "link" },
-    { "source": "vix", "target": "tree", "label": "市场慌不慌", "kind": "link" },
-    { "source": "bbb", "target": "tree", "label": "借钱难不难", "kind": "link" },
-    { "source": "curve", "target": "tree", "label": "衰退时窗修正", "kind": "link" },
-    { "source": "tree", "target": "recovery", "label": "缓过来了", "kind": "link" },
-    { "source": "tree", "target": "growth", "label": "又强又稳", "kind": "link" },
-    { "source": "tree", "target": "slowdown", "label": "开始减速", "kind": "link" },
-    { "source": "tree", "target": "recession", "label": "增长崩了", "kind": "link" },
-    { "source": "recovery", "target": "matrix", "label": "股票领跑", "kind": "push" },
-    { "source": "growth", "target": "matrix", "label": "股商齐涨", "kind": "push" },
-    { "source": "recession", "target": "matrix", "label": "国债黄金为王", "kind": "link" }
+    { "source": "cfnai", "target": "tree", "label": "定大类:增长轴", "kind": "link" },
+    { "source": "cpi", "target": "tree", "label": "定大类:通胀轴", "kind": "link" },
+    { "source": "vix", "target": "tree", "label": "修正:市场恐慌度", "kind": "link" },
+    { "source": "bbb", "target": "tree", "label": "修正:信用紧度", "kind": "link" },
+    { "source": "curve", "target": "tree", "label": "修正:衰退时窗", "kind": "link" },
+    { "source": "tree", "target": "recovery", "label": "增长↑+通胀↓→复苏", "kind": "link" },
+    { "source": "tree", "target": "growth", "label": "增长↑+通胀稳→扩张", "kind": "link" },
+    { "source": "tree", "target": "slowdown", "label": "增长↓→放缓", "kind": "link" },
+    { "source": "tree", "target": "recession", "label": "增长崩→衰退", "kind": "link" },
+    { "source": "recovery", "target": "matrix", "label": "复苏期:股票胜率最高", "kind": "link" },
+    { "source": "growth", "target": "matrix", "label": "扩张期:股商齐涨", "kind": "link" },
+    { "source": "slowdown", "target": "matrix", "label": "放缓期:债券防御占优", "kind": "link" },
+    { "source": "recession", "target": "matrix", "label": "衰退期:国债黄金为王", "kind": "link" }
   ],
   "storyline": [
     { "node": "cfnai", "text": "第一步：量增长" },

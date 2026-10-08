@@ -14,15 +14,15 @@
     { "id": "dollar", "label": "美元", "type": "asset", "desc": "两段行情：通胀失控期货币信用受损、美元走弱（整个 1970s）；激进紧缩后利率高位，利差重新支撑美元（1981-84 强美元周期）。判断滞胀里的美元，先判断央行信誉。" }
   ],
   "edges": [
-    { "source": "supply", "target": "oil", "label": "1973 / 1979 两次引爆", "kind": "link" },
-    { "source": "supply", "target": "phil", "label": "病根在供给端", "kind": "push" },
-    { "source": "supply", "target": "gold70", "label": "钱变得不值钱", "kind": "push", "ly": 96 },
-    { "source": "supply", "target": "dollar", "label": "购买力被侵蚀", "kind": "drag" },
-    { "source": "phil", "target": "dilemma", "label": "怎么刺激都没用", "kind": "push" },
-    { "source": "dilemma", "target": "volcker", "label": "最后狠心动真格", "kind": "link" },
-    { "source": "dilemma", "target": "bondstag", "label": "利率飙、债最惨", "kind": "drag" },
-    { "source": "dilemma", "target": "stockstag", "label": "盈利估值双杀", "kind": "drag" },
-    { "source": "volcker", "target": "gold70", "label": "猛药终结金价狂欢", "kind": "drag" }
+    { "source": "supply", "target": "oil", "label": "73 禁运·79 革命→油价×4", "kind": "link" },
+    { "source": "supply", "target": "phil", "label": "供给收缩→通胀失业齐涨", "kind": "push" },
+    { "source": "supply", "target": "gold70", "label": "纸币购买力崩→抢金→金价↑", "kind": "push", "lx": -155 },
+    { "source": "supply", "target": "dollar", "label": "油价↑+印钞→美元购买力↓", "kind": "drag" },
+    { "source": "phil", "target": "dilemma", "label": "刺激只加通胀→救不了供给", "kind": "push" },
+    { "source": "dilemma", "target": "volcker", "label": "滞胀失控→最后狠心紧缩", "kind": "link" },
+    { "source": "dilemma", "target": "bondstag", "label": "通胀↑→收益率飙→债价崩", "kind": "drag" },
+    { "source": "dilemma", "target": "stockstag", "label": "高利率+高通胀→盈利估值双杀", "kind": "drag" },
+    { "source": "volcker", "target": "gold70", "label": "实际利率转正→持金亏→金价跌", "kind": "drag" }
   ],
   "storyline": [
     { "node": "supply", "text": "油价暴涨，成本先涨" },

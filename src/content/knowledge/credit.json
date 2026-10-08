@@ -15,17 +15,17 @@
     { "id": "bond", "label": "债券", "type": "asset", "desc": "信用利差扩张期，资金从公司债逃向国债=flight to quality：国债涨（利率下行）、公司债跌。这是衰退交易里最经典的股债跷跷板。" }
   ],
   "edges": [
-    { "source": "bbb", "target": "fci", "label": "大企业借钱更贵", "kind": "push" },
-    { "source": "hy", "target": "fci", "label": "高风险的钱先断", "kind": "push" },
-    { "source": "wedge", "target": "hy", "label": "最差的先被抛", "kind": "push" },
-    { "source": "fci", "target": "default", "label": "还不起的变多", "kind": "push" },
-    { "source": "fci", "target": "equity", "label": "企业没钱、盈利下滑", "kind": "drag" },
-    { "source": "bbb", "target": "spike", "label": "冲进历史高压区", "kind": "link" },
-    { "source": "spike", "target": "equity", "label": "后面半年大概率难熬", "kind": "drag" },
-    { "source": "bbb", "target": "recession", "label": "利差还在扩", "kind": "link" },
-    { "source": "recession", "target": "bond", "label": "资金逃向国债", "kind": "push" },
-    { "source": "recession", "target": "policy", "label": "逼央行出手", "kind": "link" },
-    { "source": "policy", "target": "bbb", "label": "放水后缓和", "kind": "drag" }
+    { "source": "bbb", "target": "fci", "label": "利差↑→大企业融资贵", "kind": "push", "lx": 42 },
+    { "source": "hy", "target": "fci", "label": "利差↑→高风险企业先断粮", "kind": "push" },
+    { "source": "wedge", "target": "hy", "label": "下沉溢价↑→垃圾债先被抛", "kind": "push" },
+    { "source": "fci", "target": "default", "label": "融资链断→违约率↑", "kind": "push" },
+    { "source": "fci", "target": "equity", "label": "融资紧→盈利预期↓→股价↓", "kind": "drag" },
+    { "source": "bbb", "target": "spike", "label": "利差冲进90%分位→高压区", "kind": "link" },
+    { "source": "spike", "target": "equity", "label": "尖峰后半年→回报大概率差", "kind": "drag", "lx": 48 },
+    { "source": "bbb", "target": "recession", "label": "利差走阔不止→衰退领先信号", "kind": "link" },
+    { "source": "recession", "target": "bond", "label": "避险→资金涌国债→债价↑", "kind": "push" },
+    { "source": "recession", "target": "policy", "label": "衰退压力→逼央行转向", "kind": "link" },
+    { "source": "policy", "target": "bbb", "label": "放水→融资缓和→利差收窄", "kind": "drag", "lx": -70, "ly": -45 }
   ],
   "storyline": [
     { "node": "bbb", "text": "大企业借钱变贵" },

@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import ReactFlow, {
   Background,
+  BaseEdge,
   Controls,
+  EdgeLabelRenderer,
   Handle,
   MarkerType,
   MiniMap,
   Position,
   applyNodeChanges,
+  getSmoothStepPath,
   useReactFlow,
   type Edge,
+  type EdgeProps,
   type Node,
   type NodeProps,
   type NodeTypes,
@@ -22,11 +26,21 @@ import {
   type KnowledgeEdge,
   type KnowledgeNode,
   type KnowledgeNodeType,
+  type KnowledgeStorylineStep,
 } from './graph'
+import { useThemeMode } from '../ui/theme'
+
+/** 边语义色：同向推动=蓝、反向压制=红、中性传导=灰（随主题换明度档）。
+ *  「涨跌关系」的视觉层：红边=因子与结果一涨一跌，蓝边=同涨同跌 */
+const EDGE_KIND_COLORS: Record<'dark' | 'light', Record<'push' | 'drag' | 'link', string>> = {
+  dark: { push: '#60a5fa', drag: '#f87171', link: '#94a3b8' },
+  light: { push: '#2563eb', drag: '#dc2626', link: '#64748b' },
+}
 
 export interface TopicGraphProps {
   nodes: KnowledgeNode[]
   edges: KnowledgeEdge[]
+  storyline?: KnowledgeStorylineStep[]
   onSelect?: (node: KnowledgeNode | null) => void
   selected?: string | null
 }
@@ -127,10 +141,11 @@ function computeLayeredLayout(nodes: KnowledgeNode[], edges: KnowledgeEdge[]): L
   // 横向图宽 = 层数 * 列宽，纵向图高 = 层数 * 行高；
   // 当横向展开明显比纵向更「扁长」时（因果链常态），改用纵向，
   // 这样 fitView 的缩放比由更充裕的画布高度决定，节点文字更大。
-  const H_COL_W = 240
-  const H_ROW_H = 96
-  const V_COL_W = 232
-  const V_ROW_H = 118
+  // 行距/列距给足：机制标签普遍 10-14 字，太挤必然压到相邻列的卡片。
+  const H_COL_W = 320
+  const H_ROW_H = 120
+  const V_COL_W = 320
+  const V_ROW_H = 132
   const maxRowSize = Math.max(1, ...rows.map((r) => r.length))
   const vertical = rows.length * H_COL_W > maxRowSize * H_ROW_H * 1.8
 
@@ -210,6 +225,70 @@ function KnowledgeNodeTag({ data, selected }: NodeProps<TagData>) {
 
 const nodeTypes: NodeTypes = { knowledge: KnowledgeNodeTag }
 
+/* ---------- 机制边：直角折线路径不变，标签改 HTML 渲染 ----------
+ * 与内置 smoothstep 边的唯一区别：标签支持 data.labelDx/labelDy 像素偏移——
+ * 个别长边的标签落点恰好被中间节点卡片盖住时，JSON 里用 lx/ly 手动挪开。 */
+function MechanismEdge({
+  sourceX,
+  sourceY,
+  targetX,
+  targetY,
+  sourcePosition,
+  targetPosition,
+  style,
+  markerEnd,
+  label,
+  data,
+}: EdgeProps) {
+  const [path, labelX, labelY] = getSmoothStepPath({
+    sourceX,
+    sourceY,
+    sourcePosition,
+    targetX,
+    targetY,
+    targetPosition,
+    borderRadius: 12,
+  })
+  const labelDx = (data?.labelDx as number | undefined) ?? 0
+  const labelDy = (data?.labelDy as number | undefined) ?? 0
+  const dim = (data?.dimmed as boolean | undefined) ?? false
+  return (
+    <>
+      <BaseEdge path={path} style={style} markerEnd={markerEnd} />
+      <EdgeLabelRenderer>
+        {label ? (
+          <div
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX + labelDx}px, ${labelY + labelDy}px)`,
+              /* 容器不拦截鼠标：连线本身仍可点击选中 */
+              pointerEvents: 'none',
+            }}
+            className="nodrag nopan"
+          >
+            <span
+              style={{
+                background: 'rgb(var(--c-surface))',
+                borderRadius: 4,
+                padding: '1px 5px',
+                fontSize: 11,
+                fontWeight: 600,
+                color: 'rgb(var(--c-text-2))',
+                opacity: dim ? 0.4 : 1,
+                whiteSpace: 'nowrap',
+              }}
+            >
+              {label as string}
+            </span>
+          </div>
+        ) : null}
+      </EdgeLabelRenderer>
+    </>
+  )
+}
+
+const edgeTypes = { mechanism: MechanismEdge }
+
 /** 重置布局后触发一次 fitView（需要在 ReactFlow 上下文内调用） */
 function FitViewOnSignal({ signal }: { signal: number }) {
   const { fitView } = useReactFlow()
@@ -221,8 +300,10 @@ function FitViewOnSignal({ signal }: { signal: number }) {
   return null
 }
 
-export function KnowledgeCanvas({ nodes, edges, onSelect, selected }: TopicGraphProps) {
+export function KnowledgeCanvas({ nodes, edges, storyline, onSelect, selected }: TopicGraphProps) {
   const palette = useNodeTypePalette()
+  const mode = useThemeMode()
+  const kindColors = EDGE_KIND_COLORS[mode]
   const selectedId = selected ?? null
 
   const { positions, vertical } = useMemo(() => computeLayeredLayout(nodes, edges), [nodes, edges])
@@ -329,32 +410,32 @@ export function KnowledgeCanvas({ nodes, edges, onSelect, selected }: TopicGraph
             !typeFilter.has(srcType) ||
             !typeFilter.has(nodeById.get(e.target)?.type as KnowledgeNodeType))
         const dim = filteredOut || (selectedId != null && !connected)
-        const color = srcType
-          ? typeColorOf(palette, srcType)
-          : palette.driver.color
+        /* 边语义色：标了 kind 的边按涨跌关系着色（同向蓝/反向红/传导灰），
+           未标注的老数据退回按源节点类型着色 */
+        const color = e.kind
+          ? kindColors[e.kind]
+          : srcType
+            ? typeColorOf(palette, srcType)
+            : palette.driver.color
         return {
           id: `e${i}`,
           source: e.source,
           target: e.target,
           label: e.label,
-          type: 'smoothstep',
-          pathOptions: { borderRadius: 12 },
+          type: 'mechanism',
           // 仅选中态的少数连线跑流动动画，避免全图常驻重绘
           animated: connected,
           style: {
             stroke: color,
-            strokeWidth: connected ? 2.2 : 1.4,
+            strokeWidth: connected ? 2.4 : e.kind === 'link' ? 1.4 : 1.8,
             opacity: dim ? 0.15 : 0.85,
           },
-          labelStyle: {
-            fill: 'rgb(var(--c-text-2))',
-            fontSize: 11,
-            fontWeight: 600,
-            opacity: dim ? 0.4 : 1,
+          data: {
+            /* 标签偏移（JSON 边的 lx/ly）：个别长边标签被中间卡片挡住时手动挪开 */
+            labelDx: e.lx ?? 0,
+            labelDy: e.ly ?? 0,
+            dimmed: dim,
           },
-          labelBgStyle: { fill: 'rgb(var(--c-surface))', fillOpacity: dim ? 0.6 : 1 },
-          labelBgPadding: [7, 3] as [number, number],
-          labelBgBorderRadius: 4,
           markerEnd: {
             type: MarkerType.ArrowClosed,
             // SVG 属性不吃 CSS 变量，必须传解析后的实色
@@ -364,7 +445,7 @@ export function KnowledgeCanvas({ nodes, edges, onSelect, selected }: TopicGraph
           },
         }
       }),
-    [edges, nodeById, selectedId, typeFilter, palette],
+    [edges, nodeById, selectedId, typeFilter, palette, kindColors],
   )
 
   const onNodeClick = useCallback(
@@ -435,8 +516,25 @@ export function KnowledgeCanvas({ nodes, edges, onSelect, selected }: TopicGraph
           })}
         </div>
         <div className="flex shrink-0 items-center gap-2.5">
+          {/* 边语义图例：当前图标注了涨跌关系时展示（红=一涨一跌，蓝=同涨同跌，灰=流程传导） */}
+          {edges.some((e) => e.kind) && (
+            <span className="hidden items-center gap-2 text-2xs text-ink-3 md:inline-flex">
+              <span className="inline-flex items-center gap-1" title="因子与结果同向：一起涨 / 一起跌">
+                <i className="h-0.5 w-4 rounded" style={{ background: kindColors.push }} aria-hidden="true" />
+                同向
+              </span>
+              <span className="inline-flex items-center gap-1" title="因子与结果反向：一涨一跌">
+                <i className="h-0.5 w-4 rounded" style={{ background: kindColors.drag }} aria-hidden="true" />
+                反向
+              </span>
+              <span className="inline-flex items-center gap-1" title="流程 / 构成 / 条件传导，无固定涨跌方向">
+                <i className="h-0.5 w-4 rounded" style={{ background: kindColors.link }} aria-hidden="true" />
+                传导
+              </span>
+            </span>
+          )}
           <span className="hidden text-2xs text-ink-3 lg:inline">
-            点击节点看详解 · 拖拽整理 · 滚轮缩放
+            点击节点看详解 · 拖拽整理 · Ctrl + 滚轮缩放
           </span>
           <button
             type="button"
@@ -461,11 +559,49 @@ export function KnowledgeCanvas({ nodes, edges, onSelect, selected }: TopicGraph
         </div>
       </div>
 
+      {/* 大白话故事线：主链的口语版，点击一步即选中对应节点（联动右侧详解与图上聚焦） */}
+      {storyline && storyline.length > 0 && (
+        <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 border-b border-line bg-surface-2/40 px-3 py-2">
+          <span className="mr-0.5 shrink-0 font-mono text-2xs font-semibold uppercase tracking-widest text-ink-3">
+            一句话看懂
+          </span>
+          {storyline.map((step, i) => {
+            const node = nodeById.get(step.node)
+            if (!node) return null
+            const active = selectedId === step.node
+            return (
+              <span key={`${step.node}-${i}`} className="inline-flex items-center gap-1.5">
+                {i > 0 && (
+                  <span className="text-2xs text-ink-3/70" aria-hidden="true">
+                    →
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onSelect?.(node)}
+                  aria-pressed={active}
+                  className={[
+                    'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-2xs transition-colors duration-1 ease-terminal',
+                    active
+                      ? 'border-accent/50 bg-accent/10 font-semibold text-accent'
+                      : 'border-line text-ink-2 hover:border-line-strong hover:text-ink',
+                  ].join(' ')}
+                >
+                  <span className="num opacity-60">{i + 1}</span>
+                  {step.text}
+                </button>
+              </span>
+            )
+          })}
+        </div>
+      )}
+
       <div className="relative h-[360px] w-full sm:h-[500px] lg:h-[640px] xl:h-[760px]">
         <ReactFlow
           nodes={flowNodes}
           edges={reactEdges}
           nodeTypes={nodeTypes}
+          edgeTypes={edgeTypes}
           onNodesChange={onNodesChange}
           onNodeClick={onNodeClick}
           onEdgeClick={onEdgeClick}
@@ -481,6 +617,13 @@ export function KnowledgeCanvas({ nodes, edges, onSelect, selected }: TopicGraph
           selectionKeyCode={null}
           elevateEdgesOnSelect
           proOptions={{ hideAttribution: true }}
+          /* 站内约定：滚轮属于页面，按住 Ctrl 才缩放画布（同资金地图）。
+             zoomOnScroll=false + preventScrolling=false：普通滚轮不 preventDefault、
+             直接滚动页面；Ctrl+滚轮（或触控板捏合）才触发缩放 */
+          zoomOnScroll={false}
+          zoomActivationKeyCode="Control"
+          panOnScroll={false}
+          preventScrolling={false}
         >
           <Background color="rgb(var(--c-border))" gap={22} size={1} />
           <Controls showInteractive={false} />

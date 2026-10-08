@@ -17,18 +17,18 @@
     { "id": "equity", "label": "股票", "type": "asset", "desc": "衰退期盈利崩×估值先杀后修：先杀估值（利率升见顶前）、后杀盈利（衰退兑现）、最后估值修复（央行宽松+预期改善）。右侧布局需等政策底。" }
   ],
   "edges": [
-    { "source": "realrate", "target": "invert", "label": "短端被顶高", "kind": "push" },
-    { "source": "invert", "target": "yieldlow", "label": "市场开始押注降息", "kind": "push" },
-    { "source": "credit", "target": "yieldlow", "label": "利差扩、利率下", "kind": "push" },
-    { "source": "credit", "target": "resonance", "label": "信用亮红灯", "kind": "link" },
-    { "source": "invert", "target": "resonance", "label": "时间窗到了", "kind": "link" },
-    { "source": "sahm", "target": "resonance", "label": "失业率来实锤", "kind": "link" },
-    { "source": "cfnai", "target": "resonance", "label": "增长也转弱", "kind": "link" },
-    { "source": "resonance", "target": "recession", "label": "几盏灯一起亮", "kind": "link" },
-    { "source": "recession", "target": "fed", "label": "逼央行转向", "kind": "link" },
-    { "source": "fed", "target": "treasury", "label": "降息推涨国债", "kind": "push" },
-    { "source": "recession", "target": "goldrec", "label": "避险买金", "kind": "push" },
-    { "source": "recession", "target": "equity", "label": "盈利下滑", "kind": "drag" }
+    { "source": "realrate", "target": "invert", "label": "加息→短端↑→倒挂加深", "kind": "push" },
+    { "source": "invert", "target": "yieldlow", "label": "衰退押注→长端抢先下行", "kind": "push" },
+    { "source": "credit", "target": "yieldlow", "label": "避险+增长担忧→收益率↓", "kind": "push" },
+    { "source": "credit", "target": "resonance", "label": "信用灯:利差走阔", "kind": "link" },
+    { "source": "invert", "target": "resonance", "label": "时窗灯:倒挂领先6-24个月", "kind": "link" },
+    { "source": "sahm", "target": "resonance", "label": "失业灯:萨姆规则触发", "kind": "link" },
+    { "source": "cfnai", "target": "resonance", "label": "增长灯:转负", "kind": "link" },
+    { "source": "resonance", "target": "recession", "label": "多灯齐亮→确认衰退", "kind": "link" },
+    { "source": "recession", "target": "fed", "label": "衰退→央行被迫转向", "kind": "link" },
+    { "source": "fed", "target": "treasury", "label": "降息→收益率↓→国债↑", "kind": "push" },
+    { "source": "recession", "target": "goldrec", "label": "降息预期→实际利率↓→金价↑", "kind": "push" },
+    { "source": "recession", "target": "equity", "label": "盈利下滑→股价↓", "kind": "drag" }
   ],
   "storyline": [
     { "node": "invert", "text": "曲线先倒挂（提前一年半）" },

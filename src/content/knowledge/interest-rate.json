@@ -16,16 +16,16 @@
     { "id": "fx", "label": "汇率与利差", "type": "cross", "desc": "利率是货币的引力：美中利差走阔 → 资本流向高息货币 → 人民币承压。利差是汇率的中期第一解释变量，比贸易差额更值得盯。" }
   ],
   "edges": [
-    { "source": "fedr", "target": "real", "label": "定住短端", "kind": "push" },
-    { "source": "fedr", "target": "transmit", "label": "一层层往下传", "kind": "link" },
-    { "source": "fedr", "target": "fx", "label": "利差牵动汇率", "kind": "link" },
-    { "source": "real", "target": "curve", "label": "真实成本那份", "kind": "link" },
-    { "source": "breakeven", "target": "curve", "label": "涨价预期那份", "kind": "link" },
-    { "source": "termprem", "target": "curve", "label": "持长债的补偿那份", "kind": "link" },
-    { "source": "curve", "target": "invert", "label": "长端反超短端", "kind": "link" },
-    { "source": "transmit", "target": "equityR", "label": "借钱贵了", "kind": "drag" },
-    { "source": "transmit", "target": "bondr", "label": "利率涨、债价跌", "kind": "drag" },
-    { "source": "real", "target": "goldr", "label": "持金的机会成本", "kind": "drag" }
+    { "source": "fedr", "target": "real", "label": "政策利率↑→短端真实成本↑", "kind": "push" },
+    { "source": "fedr", "target": "transmit", "label": "政策意图→沿曲线向长端传", "kind": "link" },
+    { "source": "fedr", "target": "fx", "label": "利差扩→套息流入→本币↑", "kind": "push" },
+    { "source": "real", "target": "curve", "label": "真实资金成本那段", "kind": "link" },
+    { "source": "breakeven", "target": "curve", "label": "市场通胀报价那段", "kind": "link" },
+    { "source": "termprem", "target": "curve", "label": "持长债补偿那段", "kind": "link" },
+    { "source": "curve", "target": "invert", "label": "降息押注→长端下行→倒挂", "kind": "link" },
+    { "source": "transmit", "target": "equityR", "label": "借钱贵→盈利估值双压→回报↓", "kind": "drag" },
+    { "source": "transmit", "target": "bondr", "label": "收益率↑→存量债价↓", "kind": "drag" },
+    { "source": "real", "target": "goldr", "label": "实际利率↑→持金亏→金价↓", "kind": "drag" }
   ],
   "storyline": [
     { "node": "fedr", "text": "央行先定短端利率" },

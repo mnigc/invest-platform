@@ -16,19 +16,19 @@
     { "id": "flight", "label": "避险切换", "type": "case", "desc": "危机时资金从风险资产逃向国债+现金：相关性坍塌、波动率飙升。2008、2020、2023 银行危机都是典型，是分散化失效与对冲价值的实证。" }
   ],
   "edges": [
-    { "source": "vix", "target": "riskon", "label": "一低就敢冒险", "kind": "link" },
-    { "source": "vix", "target": "riskoff", "label": "一飙就夺路而逃", "kind": "link" },
-    { "source": "riskon", "target": "equity", "label": "领涨", "kind": "push" },
-    { "source": "riskon", "target": "commodity", "label": "需求旺、美元弱", "kind": "push" },
-    { "source": "riskoff", "target": "bond", "label": "抱紧国债", "kind": "push" },
-    { "source": "riskoff", "target": "dxy", "label": "抱紧美元", "kind": "push" },
-    { "source": "dxy", "target": "commodity", "label": "美元强、商品跌", "kind": "drag" },
-    { "source": "dxy", "target": "equity", "label": "抽走流动性", "kind": "drag" },
-    { "source": "riskon", "target": "bond", "label": "卖债买股", "kind": "drag" },
-    { "source": "riskoff", "target": "corr", "label": "全部一起跌", "kind": "link" },
-    { "source": "corr", "target": "diversify", "label": "分散化还灵不灵", "kind": "link" },
-    { "source": "riskoff", "target": "flight", "label": "全涌向安全资产", "kind": "link" },
-    { "source": "flight", "target": "gold", "label": "黄金还要看利率", "kind": "link" }
+    { "source": "vix", "target": "riskon", "label": "VIX 压低→风险偏好开启", "kind": "link" },
+    { "source": "vix", "target": "riskoff", "label": "VIX 飙升→风险偏好关闭", "kind": "link" },
+    { "source": "riskon", "target": "equity", "label": "逐利资金买入→股票领涨", "kind": "push", "lx": -35 },
+    { "source": "riskon", "target": "commodity", "label": "需求旺+美元弱→商品↑", "kind": "push", "ly": 46 },
+    { "source": "riskoff", "target": "bond", "label": "避险买债→收益率↓", "kind": "push" },
+    { "source": "riskoff", "target": "dxy", "label": "抢美元融资→美元↑", "kind": "push" },
+    { "source": "dxy", "target": "commodity", "label": "美元↑→计价变贵→商品↓", "kind": "drag" },
+    { "source": "dxy", "target": "equity", "label": "美元↑→美元债承压→权益↓", "kind": "drag" },
+    { "source": "riskon", "target": "bond", "label": "卖债买股→债价↓", "kind": "drag" },
+    { "source": "riskoff", "target": "corr", "label": "齐涨齐跌→相关性趋近1", "kind": "link" },
+    { "source": "corr", "target": "diversify", "label": "相关性↑→分散化失效", "kind": "link" },
+    { "source": "riskoff", "target": "flight", "label": "资金逃向安全资产", "kind": "link" },
+    { "source": "flight", "target": "gold", "label": "避险买金→幅度看实际利率", "kind": "link" }
   ],
   "storyline": [
     { "node": "vix", "text": "一切看 VIX 的脸色" },

@@ -16,17 +16,17 @@
     { "id": "em", "label": "新兴市场", "type": "asset", "desc": "美元流动性的外溢出口：美联储扩表→美元走弱、资金追逐收益→新兴市场股债汇齐升；缩表→美元回流→新兴市场承压，且美元债高的国家最脆弱。" }
   ],
   "edges": [
-    { "source": "policy", "target": "fedbs", "label": "放水 / 收水", "kind": "link" },
-    { "source": "fedbs", "target": "reserves", "label": "给银行发弹药", "kind": "push" },
-    { "source": "rrp", "target": "netliq", "label": "减去闲钱池", "kind": "drag" },
-    { "source": "tga", "target": "netliq", "label": "减去财政抽水", "kind": "drag" },
-    { "source": "fedbs", "target": "netliq", "label": "总水量", "kind": "push" },
-    { "source": "reserves", "target": "sofr", "label": "钱紧不紧看它", "kind": "link" },
-    { "source": "netliq", "target": "equity", "label": "水多就涨", "kind": "push" },
-    { "source": "netliq", "target": "credit", "label": "水多敢冒险", "kind": "push" },
-    { "source": "sofr", "target": "credit", "label": "借钱成本飙升", "kind": "drag" },
-    { "source": "fedbs", "target": "cbcompare", "label": "几家央行比谁放得多", "kind": "link" },
-    { "source": "cbcompare", "target": "em", "label": "水溢向全世界 / 回流美国", "kind": "push" }
+    { "source": "policy", "target": "fedbs", "label": "QE 扩表 / QT 缩表", "kind": "link" },
+    { "source": "fedbs", "target": "reserves", "label": "扩表→银行准备金↑", "kind": "push" },
+    { "source": "rrp", "target": "netliq", "label": "逆回购↑→钱滞留央行→水位↓", "kind": "drag" },
+    { "source": "tga", "target": "netliq", "label": "发债抽水→财政账户↑→水位↓", "kind": "drag" },
+    { "source": "fedbs", "target": "netliq", "label": "扩表→总水量↑", "kind": "push" },
+    { "source": "reserves", "target": "sofr", "label": "准备金变薄→SOFR 敏感飙动", "kind": "link" },
+    { "source": "netliq", "target": "equity", "label": "水位↑→溢出资金推涨资产", "kind": "push" },
+    { "source": "netliq", "target": "credit", "label": "水多→利差收窄→信用扩张", "kind": "push" },
+    { "source": "sofr", "target": "credit", "label": "融资利率飙→信用收缩", "kind": "drag" },
+    { "source": "fedbs", "target": "cbcompare", "label": "主要央行放水力度对比", "kind": "link" },
+    { "source": "cbcompare", "target": "em", "label": "美元泛滥→外溢→新兴市场↑", "kind": "push" }
   ],
   "storyline": [
     { "node": "policy", "text": "央行拧水龙头" },

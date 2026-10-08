@@ -17,18 +17,18 @@
     { "id": "golddef", "label": "黄金", "type": "asset", "desc": "节奏型资产：通缩初期实际利率上行、金价承压；等到危机爆发、财政货币化登场，避险与信用对冲需求再把金价推起来（2008 与 2020 两段行情）。" }
   ],
   "edges": [
-    { "source": "debt", "target": "delay", "label": "资产缩水、不敢花钱", "kind": "push" },
-    { "source": "delay", "target": "realdebt", "label": "挣得少了、债更重了", "kind": "push" },
-    { "source": "realdebt", "target": "debt", "label": "卖资产还债、越卖越跌", "kind": "push" },
-    { "source": "aging", "target": "japan", "label": "干活的人少了", "kind": "push" },
-    { "source": "bsr", "target": "japan", "label": "企业只还债、不借钱", "kind": "push" },
-    { "source": "japan", "target": "trap", "label": "低利率成了常态", "kind": "push" },
-    { "source": "trap", "target": "qe", "label": "降息没用了", "kind": "link" },
-    { "source": "trap", "target": "fiscal", "label": "只能财政顶上", "kind": "link" },
-    { "source": "qe", "target": "bond", "label": "央行买债、债价涨", "kind": "push" },
-    { "source": "qe", "target": "stock", "label": "放水撑估值", "kind": "push" },
-    { "source": "fiscal", "target": "golddef", "label": "钱印到信用打折", "kind": "push" },
-    { "source": "debt", "target": "golddef", "label": "出事买黄金", "kind": "push" }
+    { "source": "debt", "target": "delay", "label": "资产缩水→捂紧钱包→支出↓", "kind": "push" },
+    { "source": "delay", "target": "realdebt", "label": "收入↓债不变→实际负担↑", "kind": "push" },
+    { "source": "realdebt", "target": "debt", "label": "抛资产还债→资产再跌→螺旋", "kind": "push", "lx": 58 },
+    { "source": "aging", "target": "japan", "label": "劳动人口萎缩→潜在增速↓", "kind": "push" },
+    { "source": "bsr", "target": "japan", "label": "只还债不扩张→需求长期弱", "kind": "push" },
+    { "source": "japan", "target": "trap", "label": "零利率也无人借钱→陷阱", "kind": "push" },
+    { "source": "trap", "target": "qe", "label": "利率工具失灵→转向扩表", "kind": "link" },
+    { "source": "trap", "target": "fiscal", "label": "货币到头→财政接棒", "kind": "link" },
+    { "source": "qe", "target": "bond", "label": "央行买债→债价↑收益率↓", "kind": "push" },
+    { "source": "qe", "target": "stock", "label": "放水→流动性充裕→撑估值", "kind": "push" },
+    { "source": "fiscal", "target": "golddef", "label": "印钞化债→货币信用↓→金价↑", "kind": "push" },
+    { "source": "debt", "target": "golddef", "label": "债务危机→避险买金", "kind": "push" }
   ],
   "storyline": [
     { "node": "bsr", "text": "泡沫破了，企业忙着还债" },
