@@ -377,15 +377,26 @@ function computeAggregate(rows: SignalInput[]): Aggregate {
           : sN > -50
             ? '谨慎防守'
             : '显著防守'
+  // 推演理由从实际参与投票的信号动态生成——写死的模板曾出现「体制偏弱」与复苏·偏多卡片
+  // 当场矛盾的情况（压分的是哪几路就点名哪几路）。
+  const names = (mods: string[]) =>
+    mods.length > 3 ? mods.slice(0, 3).join(' / ') + ' 等' : mods.join(' / ')
+  const pos = active.filter((r) => r.direction > 0).map((r) => r.module)
+  const neg = active.filter((r) => r.direction < 0).map((r) => r.module)
   let stance = ''
   if (sN >= 15)
     stance =
+      `多头信号占主导（${names(pos)}${neg.length > 0 ? `，压过${names(neg)}的风险警示` : ''}），` +
       '市场内部数据偏暖，风险资产（股票/商品）相对占优，增长与盈利预期未现逆转。'
   else if (sN > -15)
-    stance = '信号多空交织，无一致方向，建议维持中性仓位并等待资金/价格确认。'
+    stance =
+      pos.length > 0 && neg.length > 0
+        ? `信号多空交织（多头：${names(pos)}；空头：${names(neg)}），无一致方向，建议维持中性仓位并等待资金/价格确认。`
+        : '信号多空交织，无一致方向，建议维持中性仓位并等待资金/价格确认。'
   else
     stance =
-      '风险信号占据主导（异常告警 / 体制偏弱 / 金价高估等），优先控制回撤，保留现金与避险资产。'
+      `风险信号占主导（${names(neg)}${pos.length > 0 ? `，压过${names(pos)}的偏多证据` : ''}），` +
+      '优先控制回撤，保留现金与避险资产。'
   return { score: sN, label, stance, count: active.length }
 }
 
